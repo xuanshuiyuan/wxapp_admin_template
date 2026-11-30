@@ -96,76 +96,72 @@ if [ -n "$oss_host" ]; then
   echo "已写入 OSS 域名: $oss_host"
 fi
 
-# 3. WSL + Windows 版 WebStorm 运行配置（仅在 WSL 内初始化时生成）
-#    配置里的 SCRIPT_PATH 必须是 Windows 侧能看到的绝对路径（\\wsl.localhost\<distro>\...），
-#    每个克隆的目录与发行版都不同 —— 所以 .idea/runConfigurations 虽然随仓库分发（gitignore 白名单），
-#    但必须按当前环境重新渲染：内容不一致就自愈覆盖，一致则不动（避免无意义的 git 脏状态）。
-#    模板源文件（含失败方案说明）在 .claude/templates/wsl-ide/。
-generate_wsl_ide_configs() {
-  # 非 WSL 环境没有 $WSL_DISTRO_NAME：不生成，直接用 npm run dev:*
+# 3. WSL + Windows 版 WebStorm 运行配置（仅在 WSL 内初始化时渲染）
+#    SCRIPT_PATH 含机器相关绝对路径（\\wsl.localhost\<distro>\... 或 C:\...），因此 .idea/runConfigurations/
+#    虽随仓库分发（gitignore 白名单），仍需按当前环境重新渲染：内容一致则不动，避免无意义 git 脏状态。
+#    启动脚本是版本库跟踪的 scripts/ide/*.sh（唯一脚本源），换机器/换目录不用改。
+render_idea_run_configs() {
+  # 非 WSL 环境没有 $WSL_DISTRO_NAME：不渲染，直接用 npm run dev:*
   [ -n "${WSL_DISTRO_NAME:-}" ] || return 0
+  command -v wslpath >/dev/null 2>&1 || return 0
 
-  local root root_win script_dir tpl_dir f name changed=0
-  root="$(pwd)"
-  root="${root%/}"
-  [ -n "$root" ] || root="/"
-  case "$root" in
-    # /mnt/c/... 实际就在 Windows 盘上，用 C:\... 更短，wsl.exe 也能直接访问
-    /mnt/[a-zA-Z]/*)
-      local drive="${root:5:1}"
-      root_win="${drive^^}:${root:6}"
-      ;;
-    *)
-      root_win="//wsl.localhost/${WSL_DISTRO_NAME}${root}"
-      ;;
-  esac
-  root_win="${root_win//\//\\}"
-  script_dir="${root_win}\\.idea\\run"
+  local root unc_root distro config_dir pair name script tmp changed=0
+  root="$(pwd -P)"
+  # wslpath -w：/home/... → \\wsl.localhost\<distro>\home\...；/mnt/c/... → C:\...
+  unc_root="$(wslpath -w "$root" | sed 's|/$||')"
+  distro="$WSL_DISTRO_NAME"
+  config_dir=".idea/runConfigurations"
+  mkdir -p "$config_dir"
 
-  tpl_dir=".claude/templates/wsl-ide"
-  if [ ! -d "$tpl_dir" ]; then
-    echo "⚠️ 未找到 $tpl_dir，跳过 WebStorm 运行配置生成"
-    return 0
-  fi
-
-  mkdir -p .idea/run .idea/runConfigurations
-
-  for f in "$tpl_dir"/run/*.sh; do
-    name="$(basename "$f")"
-    if ! cmp -s "$f" ".idea/run/$name"; then
-      cp "$f" ".idea/run/$name"
-      changed=$((changed + 1))
-    fi
-    # cp 保留不了可执行位（模板入 git 时是 100755，但别的克隆/编辑器可能丢），每次确保
-    chmod +x ".idea/run/$name"
-  done
-
-  for f in "$tpl_dir"/runConfigurations/*.xml.tpl; do
-    name="$(basename "$f" .tpl)"
-    local tmp
+  # 配置名 | scripts/ide/ 下的脚本名
+  local pairs=(
+    "dev:mp-weixin|dev_mp_weixin.sh"
+    "dev:h5|dev_h5.sh"
+    "dev:prod:mp-weixin|dev_prod_mp_weixin.sh"
+    "dev:prod:h5|dev_prod_h5.sh"
+  )
+  for pair in "${pairs[@]}"; do
+    name="${pair%%|*}"
+    script="${pair##*|}"
     tmp="$(mktemp)"
-    # 用 bash 变量替换而不是 sed：SCRIPT_PATH 全是反斜杠，sed 的替换串转义规则会吞掉它们
-    while IFS= read -r line || [ -n "$line" ]; do
-      line="${line//__DISTRO__/$WSL_DISTRO_NAME}"
-      line="${line//__SCRIPT_DIR__/$script_dir}"
-      printf '%s\n' "$line"
-    done < "$f" > "$tmp"
-    if cmp -s "$tmp" ".idea/runConfigurations/$name"; then
+    cat > "$tmp" <<EOF
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="$name" type="ShConfigurationType" factoryName="Shell Script">
+    <option name="SCRIPT_TEXT" value="" />
+    <option name="INDEPENDENT_SCRIPT_PATH" value="true" />
+    <option name="SCRIPT_PATH" value="$unc_root\\scripts\\ide\\$script" />
+    <option name="SCRIPT_OPTIONS" value="" />
+    <option name="INDEPENDENT_SCRIPT_WORKING_DIRECTORY" value="true" />
+    <!-- 必须是 Windows 侧真实存在的目录：UNC 路径不能当工作目录 -->
+    <option name="SCRIPT_WORKING_DIRECTORY" value="C:/" />
+    <option name="INDEPENDENT_INTERPRETER_PATH" value="true" />
+    <option name="INTERPRETER_PATH" value="C:/Windows/System32/wsl.exe" />
+    <option name="INTERPRETER_OPTIONS" value="-d $distro -e bash" />
+    <!-- 终端 runner 会用本地 shell 启动 → 在 WSL 项目里必失败，故走「脚本文件」模式 -->
+    <option name="EXECUTE_IN_TERMINAL" value="false" />
+    <option name="EXECUTE_SCRIPT_FILE" value="true" />
+    <envs />
+    <method v="2" />
+  </configuration>
+</component>
+EOF
+    if cmp -s "$tmp" "$config_dir/${script%.sh}.xml"; then
       rm -f "$tmp"
     else
-      mv "$tmp" ".idea/runConfigurations/$name"
+      mv "$tmp" "$config_dir/${script%.sh}.xml"
+      chmod 644 "$config_dir/${script%.sh}.xml"
       changed=$((changed + 1))
     fi
   done
 
   if [ "$changed" -gt 0 ]; then
-    echo "已更新 WebStorm 运行配置（WSL: $WSL_DISTRO_NAME，$changed 个文件）：.idea/runConfigurations/*.xml"
+    # 用 printf 而非 echo：路径含反斜杠，zsh 的 echo 会吞掉 \U、\x 等转义
+    printf '%s\n' "已更新 WebStorm 运行配置（WSL: $distro，$changed 个文件）：$config_dir/*.xml"
   else
-    echo "WebStorm 运行配置已是当前环境（WSL: $WSL_DISTRO_NAME），未改动"
+    printf '%s\n' "WebStorm 运行配置已是当前环境（WSL: $distro），未改动"
   fi
 }
-
-generate_wsl_ide_configs
+render_idea_run_configs
 
 # 4. 不做自动构建：
 #    构建会留下 dist/build 产物（development 配置），容易被误当发布包上传 ——
@@ -184,5 +180,5 @@ echo "  3. grep -rn 'REPLACE_' .  --exclude-dir=node_modules"
 echo "  4. src/config/app.js：APP_NAME / APP_VERSION / edition（后端 EditionList 已登记的值）"
 echo "  5. src/config/demo.js + config/access.js：删掉演示权限点，换成你的真实权限码"
 echo "  6. .env.production 的 VITE_DEMO_MODE 必须为 false；发布前跑 npm run check:release"
-echo "  7. （WSL 内）已在 .idea/runConfigurations 生成 4 个 WebStorm 运行配置，重开项目即可选到"
+echo "  7. （仅 WSL）WebStorm 运行配置已渲染到 .idea/runConfigurations；非 WSL 直接用 npm run dev:*"
 echo "============================================================"

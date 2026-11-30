@@ -320,9 +320,9 @@ Windows 版 WebStorm 打开 WSL 项目（`\\wsl.localhost\<distro>\...`）时，
 npm 配置 / Shell Script「脚本内容」/ 终端模式**都不可用**（cmd 不支持 UNC、本地 shell 起不来）。
 唯一实测可行的是 **Shell Script「脚本文件」模式 + `wsl.exe`**。
 
-`init.sh` 在 WSL 内初始化时会自动生成（模板源文件见 `.claude/templates/wsl-ide/`）：
+`init.sh` 在 WSL 内初始化时会按当前机器渲染 4 个配置（脚本源在入库的 `scripts/ide/`，说明见 `scripts/ide/README.md`）：
 
-- `.idea/run/{dev_h5,dev_mp_weixin,dev_prod_h5,dev_prod_mp_weixin}.sh`
+- `scripts/ide/{dev_h5,dev_mp_weixin,dev_prod_h5,dev_prod_mp_weixin}.sh`
 - `.idea/runConfigurations/{dev_h5,dev_mp_weixin,dev_prod_h5,dev_prod_mp_weixin}.xml`
 
 生成后重开项目，运行配置下拉框会直接出现 4 项：
@@ -334,12 +334,12 @@ npm 配置 / Shell Script「脚本内容」/ 终端模式**都不可用**（cmd 
 | `dev:prod:h5` | `npm run dev:prod:h5` | 同 h5，但读生产环境配置 |
 | `dev:prod:mp-weixin` | `npm run dev:prod:mp-weixin` | 同小程序 watch，读生产环境配置 |
 
-底层命令形如 `C:\Windows\System32\wsl.exe -d <distro> -e bash <项目>/.idea/run/dev_h5.sh`。
+底层命令形如 `C:\Windows\System32\wsl.exe -d <distro> -e bash <项目>/scripts/ide/dev_h5.sh`。
 要点：`SCRIPT_PATH` 写 UNC、`SCRIPT_WORKING_DIRECTORY` 必须是 `C:/`（不能是 UNC）、
 `EXECUTE_IN_TERMINAL=false`。`.sh` 用 `BASH_SOURCE` 定位项目根并显式 source `~/.nvm/nvm.sh`
 （非交互 bash 不读 `.bashrc`，nvm 不在 PATH）。
 
-- `.idea/run/` 与 `.idea/runConfigurations/` 随仓库分发（`.gitignore` 白名单），其余 `.idea/*` 仍忽略。
+- `.idea/runConfigurations/` 随仓库分发（`.gitignore` 白名单），其余 `.idea/*` 仍忽略；脚本本身在 `scripts/ide/` 入库。
 - 配置里的 `SCRIPT_PATH` 与机器相关：`init.sh` 每次按当前目录/发行版重新渲染，不一致就覆盖（克隆或搬家后跑一次即自愈）。
 - 非 WSL 环境不生成，直接用 `npm run dev:*`。
 - 停止运行后 WSL 进程可能残留（端口占用 / 改了没生效）：`pkill -f 'uni -p'`、`pkill -f vite`。

@@ -22,7 +22,6 @@ Thumbs.db
 # .idea 只放行 WebStorm 运行配置（随仓库分发，init.sh 会按当前机器重渲染 SCRIPT_PATH）；
 # 其余 IDE 文件（workspace.xml / 缓存 / shelf）仍本机留存。
 .idea/*
-!.idea/run/
 !.idea/runConfigurations/
 *.swp
 

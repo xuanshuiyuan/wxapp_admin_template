@@ -2,7 +2,7 @@
   <configuration default="false" name="dev:mp-weixin" type="ShConfigurationType" factoryName="Shell Script">
     <option name="SCRIPT_TEXT" value="" />
     <option name="INDEPENDENT_SCRIPT_PATH" value="true" />
-    <option name="SCRIPT_PATH" value="\\wsl.localhost\Ubuntu\home\xuanshuiyuan\data\www\xuanshuiyuan\wxapp_admin_template\.idea\run\dev_mp_weixin.sh" />
+    <option name="SCRIPT_PATH" value="\\wsl.localhost\Ubuntu\home\xuanshuiyuan\data\www\xuanshuiyuan\wxapp_admin_template\scripts\ide\dev_mp_weixin.sh" />
     <option name="SCRIPT_OPTIONS" value="" />
     <option name="INDEPENDENT_SCRIPT_WORKING_DIRECTORY" value="true" />
     <!-- 必须是 Windows 侧真实存在的目录：UNC 路径不能当工作目录 -->
