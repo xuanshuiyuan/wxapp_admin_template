@@ -293,7 +293,58 @@ VITE_DEVELOP_BYPASS=develop     # local/develop 后端跳过签名
 
 ---
 
-## 6. 验证
+## 6. 运行指令与验证
+
+### 6.1 npm 指令
+
+| 命令 | 作用 | 产物 |
+|---|---|---|
+| `npm install` | 装依赖（首次 / 换分支后） | — |
+| `npm run dev:mp-weixin` | 小程序开发模式（watch，改代码自动重编） | `dist/dev/mp-weixin` |
+| `npm run dev:h5` | H5 开发服务器（默认 `http://localhost:5173/`） | 内存 |
+| `npm run dev:prod:mp-weixin` | **开发服务器 + 生产环境配置**（加载 `.env.production`，演示模式已关） | `dist/dev/mp-weixin` |
+| `npm run dev:prod:h5` | 同上，H5 | 内存 |
+| `npm run build:mp-weixin` | 生产构建（先跑 `check_env.mjs`，见下） | `dist/build/mp-weixin` |
+| `npm run build:h5` | 生产构建 H5（同样先跑 `check_env.mjs`） | `dist/build/h5` |
+| `npm run verify:mp-weixin` / `verify:h5` | **development 模式**构建，只用于验证能编过 | `dist/build/*` |
+| `npm run check:release` | 发布闸门：环境变量 / 占位 / 产物内 localhost / 演示页残留 | — |
+
+- `dev:prod:*` 的用途：上线前用**真实生产域名**在开发服务器里自测，不产出发布包。
+- `build:*` 前会跑 `.claude/scripts/check_env.mjs`：生产环境变量里出现 `VITE_DEMO_MODE=true` /
+  `VITE_MOCK_LOGIN_CODE` / `VITE_DEVELOP_BYPASS` 直接失败。
+- `verify:*` 用的是 development 配置，产物含 localhost，**不能当发布包**，`check:release` 会拒绝它。
+
+### 6.2 WSL + Windows 版 WebStorm 运行配置
+
+Windows 版 WebStorm 打开 WSL 项目（`\\wsl.localhost\<distro>\...`）时，IDE 自带的
+npm 配置 / Shell Script「脚本内容」/ 终端模式**都不可用**（cmd 不支持 UNC、本地 shell 起不来）。
+唯一实测可行的是 **Shell Script「脚本文件」模式 + `wsl.exe`**。
+
+`init.sh` 在 WSL 内初始化时会自动生成（模板源文件见 `.claude/templates/wsl-ide/`）：
+
+- `.idea/run/{dev_h5,dev_mp_weixin,dev_prod_h5,dev_prod_mp_weixin}.sh`
+- `.idea/runConfigurations/{dev_h5,dev_mp_weixin,dev_prod_h5,dev_prod_mp_weixin}.xml`
+
+生成后重开项目，运行配置下拉框会直接出现 4 项：
+
+| 配置名 | 等价命令 | 预期 |
+|---|---|---|
+| `dev:h5` | `npm run dev:h5` | vite dev server running at `http://localhost:5173/` |
+| `dev:mp-weixin` | `npm run dev:mp-weixin` | uni watch，产物写入 `dist/dev/mp-weixin` |
+| `dev:prod:h5` | `npm run dev:prod:h5` | 同 h5，但读生产环境配置 |
+| `dev:prod:mp-weixin` | `npm run dev:prod:mp-weixin` | 同小程序 watch，读生产环境配置 |
+
+底层命令形如 `C:\Windows\System32\wsl.exe -d <distro> -e bash <项目>/.idea/run/dev_h5.sh`。
+要点：`SCRIPT_PATH` 写 UNC、`SCRIPT_WORKING_DIRECTORY` 必须是 `C:/`（不能是 UNC）、
+`EXECUTE_IN_TERMINAL=false`。`.sh` 用 `BASH_SOURCE` 定位项目根并显式 source `~/.nvm/nvm.sh`
+（非交互 bash 不读 `.bashrc`，nvm 不在 PATH）。
+
+- 配置已存在时 `init.sh` **不覆盖**；项目搬家或换发行版后用 `WSL_IDE_FORCE=1 bash init.sh` 重新生成。
+- 非 WSL 环境不生成，直接用 `npm run dev:*`。
+- 停止运行后 WSL 进程可能残留（端口占用 / 改了没生效）：`pkill -f 'uni -p'`、`pkill -f vite`。
+- 微信开发者工具**只导入 `dist/dev/mp-weixin`**（build 产物是发布包，不是开发目录）。
+
+### 6.3 发布前验证
 
 ```bash
 npm install

@@ -96,7 +96,65 @@ if [ -n "$oss_host" ]; then
   echo "已写入 OSS 域名: $oss_host"
 fi
 
-# 3. 不做自动构建：
+# 3. WSL + Windows 版 WebStorm 运行配置（仅在 WSL 内初始化时生成）
+#    为什么生成而不是入库：配置里的 SCRIPT_PATH 必须是 Windows 侧能看到的绝对路径
+#    （\\wsl.localhost\<distro>\...），每个克隆的目录与发行版都不同；且 .idea/ 在 .gitignore 里。
+#    模板源文件（含失败方案说明）在 .claude/templates/wsl-ide/。
+generate_wsl_ide_configs() {
+  # 非 WSL 环境没有 $WSL_DISTRO_NAME：不生成，直接用 npm run dev:*
+  [ -n "${WSL_DISTRO_NAME:-}" ] || return 0
+
+  local root root_win script_dir tpl_dir f name
+  root="$(pwd)"
+  root="${root%/}"
+  [ -n "$root" ] || root="/"
+  case "$root" in
+    # /mnt/c/... 实际就在 Windows 盘上，用 C:\... 更短，wsl.exe 也能直接访问
+    /mnt/[a-zA-Z]/*)
+      local drive="${root:5:1}"
+      root_win="${drive^^}:${root:6}"
+      ;;
+    *)
+      root_win="//wsl.localhost/${WSL_DISTRO_NAME}${root}"
+      ;;
+  esac
+  root_win="${root_win//\//\\}"
+  script_dir="${root_win}\\.idea\\run"
+
+  tpl_dir=".claude/templates/wsl-ide"
+  if [ ! -d "$tpl_dir" ]; then
+    echo "⚠️ 未找到 $tpl_dir，跳过 WebStorm 运行配置生成"
+    return 0
+  fi
+
+  mkdir -p .idea/run .idea/runConfigurations
+
+  for f in "$tpl_dir"/run/*.sh; do
+    name="$(basename "$f")"
+    # 已存在就不覆盖：用户可能手改过；需要刷新用 WSL_IDE_FORCE=1
+    if [ -f ".idea/run/$name" ] && [ -z "${WSL_IDE_FORCE:-}" ]; then continue; fi
+    cp "$f" ".idea/run/$name"
+    chmod +x ".idea/run/$name"
+  done
+
+  for f in "$tpl_dir"/runConfigurations/*.xml.tpl; do
+    name="$(basename "$f" .tpl)"
+    if [ -f ".idea/runConfigurations/$name" ] && [ -z "${WSL_IDE_FORCE:-}" ]; then continue; fi
+    # 用 bash 变量替换而不是 sed：SCRIPT_PATH 全是反斜杠，sed 的替换串转义规则会吞掉它们
+    while IFS= read -r line || [ -n "$line" ]; do
+      line="${line//__DISTRO__/$WSL_DISTRO_NAME}"
+      line="${line//__SCRIPT_DIR__/$script_dir}"
+      printf '%s\n' "$line"
+    done < "$f" > ".idea/runConfigurations/$name"
+  done
+
+  echo "已生成 WebStorm 运行配置（WSL: $WSL_DISTRO_NAME）：.idea/runConfigurations/*.xml"
+  echo "  需重新生成：WSL_IDE_FORCE=1 bash init.sh"
+}
+
+generate_wsl_ide_configs
+
+# 4. 不做自动构建：
 #    构建会留下 dist/build 产物（development 配置），容易被误当发布包上传 ——
 #    正是「开发域名发生产」的源头。需要验证请显式运行：
 #      npm install && npm run verify:mp-weixin
@@ -113,4 +171,5 @@ echo "  3. grep -rn 'REPLACE_' .  --exclude-dir=node_modules"
 echo "  4. src/config/app.js：APP_NAME / APP_VERSION / edition（后端 EditionList 已登记的值）"
 echo "  5. src/config/demo.js + config/access.js：删掉演示权限点，换成你的真实权限码"
 echo "  6. .env.production 的 VITE_DEMO_MODE 必须为 false；发布前跑 npm run check:release"
+echo "  7. （WSL 内）已在 .idea/runConfigurations 生成 4 个 WebStorm 运行配置，重开项目即可选到"
 echo "============================================================"

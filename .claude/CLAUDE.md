@@ -7,7 +7,7 @@
 | 项 | 值 |
 |---|---|
 | 系统版本 | `v1.0.0`（模板） |
-| 最后同步 | 2026-11-26 |
+| 最后同步 | 2026-11-30 |
 | 技术栈指纹 | `uni-app 3.x + Vue 3.4 + uview-plus`（多端：mp-weixin / h5 / app） |
 | 工程定位 | **可复制的管理端基础设施底座**（业务页面按需另建） |
 | 契约真源 | 后端模板 `go_project_template`（README / `internal/route/verification.go` / `internal/conf/err_code.go`） |
@@ -217,7 +217,7 @@ config/theme.js         theme.scss 的 JS 镜像（给 uview 组件 color prop �
 | `agents/` | 10 个单职责 Agent（Claude Code 子代理，含 frontmatter） |
 | `workflows/` | 4 条 YAML 流程编排（feature / bugfix / refactor / release） |
 | `skills/` | **13 个 `rule-*`**（基础设施用法，按需加载）+ `project-dev`（开发工作流）+ `design-preview`（设计稿） |
-| `templates/` | 可执行代码模板（page / component / composable / api-domain / service / response-schema / 测试） |
+| `templates/` | 可执行代码模板（page / component / composable / api-domain / service / response-schema / 测试）+ `wsl-ide/`（WSL + Windows WebStorm 运行配置源，由 `init.sh` 渲染到 `.idea/`） |
 | `project-meta/` | 业务知识库骨架 + `modules/demo/` 范本 + `versions/` 版本记录 |
 | `checks/` · `prompts/` · `context/` · `examples/` · `tools/` · `scripts/` | 检查清单 / 提示词 / 迭代上下文 / 示例 / 工具说明 / 脚本 |
 
