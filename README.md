@@ -339,7 +339,8 @@ npm 配置 / Shell Script「脚本内容」/ 终端模式**都不可用**（cmd 
 `EXECUTE_IN_TERMINAL=false`。`.sh` 用 `BASH_SOURCE` 定位项目根并显式 source `~/.nvm/nvm.sh`
 （非交互 bash 不读 `.bashrc`，nvm 不在 PATH）。
 
-- 配置已存在时 `init.sh` **不覆盖**；项目搬家或换发行版后用 `WSL_IDE_FORCE=1 bash init.sh` 重新生成。
+- `.idea/run/` 与 `.idea/runConfigurations/` 随仓库分发（`.gitignore` 白名单），其余 `.idea/*` 仍忽略。
+- 配置里的 `SCRIPT_PATH` 与机器相关：`init.sh` 每次按当前目录/发行版重新渲染，不一致就覆盖（克隆或搬家后跑一次即自愈）。
 - 非 WSL 环境不生成，直接用 `npm run dev:*`。
 - 停止运行后 WSL 进程可能残留（端口占用 / 改了没生效）：`pkill -f 'uni -p'`、`pkill -f vite`。
 - 微信开发者工具**只导入 `dist/dev/mp-weixin`**（build 产物是发布包，不是开发目录）。

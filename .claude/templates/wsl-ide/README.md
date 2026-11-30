@@ -42,6 +42,7 @@ C:\Windows\System32\wsl.exe -d Ubuntu -e bash /home/you/proj/.idea/run/dev_mp_we
 - 仅当 `$WSL_DISTRO_NAME` 非空时生成，输出到 `.idea/run/` 与 `.idea/runConfigurations/`。
 - `SCRIPT_PATH` 由 `$WSL_DISTRO_NAME` + `$PWD` 拼成 `\\wsl.localhost\<distro>\<path>`；
   项目在 `/mnt/c/...` 时改用 `C:\...`（那不是 UNC，wsl.exe 也能直接读到）。
-- `.idea/` 被 `.gitignore` 忽略，生成物只在本机留存；已存在时**不覆盖**，
-  需要重新生成：`WSL_IDE_FORCE=1 bash init.sh`。
+- `.idea/run/` 与 `.idea/runConfigurations/` 通过 `.gitignore` 白名单**随仓库分发**（其余 `.idea/*` 仍忽略）。
+- 因为 `SCRIPT_PATH` 含机器相关的绝对路径，`init.sh` 每次都会按当前环境**重新渲染**：
+  内容一致则不动，不一致就覆盖（克隆到新目录 / 换发行版后跑一次即自愈）。
 - 非 WSL 环境不生成：直接用 `npm run dev:*`，或建普通 npm 运行配置。

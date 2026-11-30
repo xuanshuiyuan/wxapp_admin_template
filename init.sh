@@ -97,14 +97,15 @@ if [ -n "$oss_host" ]; then
 fi
 
 # 3. WSL + Windows 版 WebStorm 运行配置（仅在 WSL 内初始化时生成）
-#    为什么生成而不是入库：配置里的 SCRIPT_PATH 必须是 Windows 侧能看到的绝对路径
-#    （\\wsl.localhost\<distro>\...），每个克隆的目录与发行版都不同；且 .idea/ 在 .gitignore 里。
+#    配置里的 SCRIPT_PATH 必须是 Windows 侧能看到的绝对路径（\\wsl.localhost\<distro>\...），
+#    每个克隆的目录与发行版都不同 —— 所以 .idea/runConfigurations 虽然随仓库分发（gitignore 白名单），
+#    但必须按当前环境重新渲染：内容不一致就自愈覆盖，一致则不动（避免无意义的 git 脏状态）。
 #    模板源文件（含失败方案说明）在 .claude/templates/wsl-ide/。
 generate_wsl_ide_configs() {
   # 非 WSL 环境没有 $WSL_DISTRO_NAME：不生成，直接用 npm run dev:*
   [ -n "${WSL_DISTRO_NAME:-}" ] || return 0
 
-  local root root_win script_dir tpl_dir f name
+  local root root_win script_dir tpl_dir f name changed=0
   root="$(pwd)"
   root="${root%/}"
   [ -n "$root" ] || root="/"
@@ -131,25 +132,37 @@ generate_wsl_ide_configs() {
 
   for f in "$tpl_dir"/run/*.sh; do
     name="$(basename "$f")"
-    # 已存在就不覆盖：用户可能手改过；需要刷新用 WSL_IDE_FORCE=1
-    if [ -f ".idea/run/$name" ] && [ -z "${WSL_IDE_FORCE:-}" ]; then continue; fi
-    cp "$f" ".idea/run/$name"
+    if ! cmp -s "$f" ".idea/run/$name"; then
+      cp "$f" ".idea/run/$name"
+      changed=$((changed + 1))
+    fi
+    # cp 保留不了可执行位（模板入 git 时是 100755，但别的克隆/编辑器可能丢），每次确保
     chmod +x ".idea/run/$name"
   done
 
   for f in "$tpl_dir"/runConfigurations/*.xml.tpl; do
     name="$(basename "$f" .tpl)"
-    if [ -f ".idea/runConfigurations/$name" ] && [ -z "${WSL_IDE_FORCE:-}" ]; then continue; fi
+    local tmp
+    tmp="$(mktemp)"
     # 用 bash 变量替换而不是 sed：SCRIPT_PATH 全是反斜杠，sed 的替换串转义规则会吞掉它们
     while IFS= read -r line || [ -n "$line" ]; do
       line="${line//__DISTRO__/$WSL_DISTRO_NAME}"
       line="${line//__SCRIPT_DIR__/$script_dir}"
       printf '%s\n' "$line"
-    done < "$f" > ".idea/runConfigurations/$name"
+    done < "$f" > "$tmp"
+    if cmp -s "$tmp" ".idea/runConfigurations/$name"; then
+      rm -f "$tmp"
+    else
+      mv "$tmp" ".idea/runConfigurations/$name"
+      changed=$((changed + 1))
+    fi
   done
 
-  echo "已生成 WebStorm 运行配置（WSL: $WSL_DISTRO_NAME）：.idea/runConfigurations/*.xml"
-  echo "  需重新生成：WSL_IDE_FORCE=1 bash init.sh"
+  if [ "$changed" -gt 0 ]; then
+    echo "已更新 WebStorm 运行配置（WSL: $WSL_DISTRO_NAME，$changed 个文件）：.idea/runConfigurations/*.xml"
+  else
+    echo "WebStorm 运行配置已是当前环境（WSL: $WSL_DISTRO_NAME），未改动"
+  fi
 }
 
 generate_wsl_ide_configs
