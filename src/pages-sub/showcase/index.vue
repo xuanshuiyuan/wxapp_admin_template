@@ -44,12 +44,23 @@
 				<app-list-state :has-items="true" :loading="true" />
 				<text class="showcase__label showcase__mt">已到底（finished）</text>
 				<app-list-state :has-items="true" :finished="true" />
+				<text class="showcase__label showcase__mt">显式加载更多（more + loaded/total，点击加载，满 12 转到底）</text>
+				<app-list-state
+					:has-items="true"
+					more
+					:loaded="demoMoreLoaded"
+					:total="12"
+					:finished="demoMoreLoaded >= 12"
+					@more="onDemoMore"
+				/>
 			</view>
 			<text class="showcase__note">
 				app-tabbar 只在 tab 页由 app-hud-page 的 current 渲染（本页是子页，不渲染）；
 				app-refresher 由 pull 自动接线，本页不传 pull，故不渲染下拉指示器；
 				app-navbar 的 brand 品牌档（Logo 方块 + 副标题）见首页顶栏；
 				firstLoading 骨架态即上方 app-skeleton 的 list 预设（app-list-state 内部转发）；
+				more 开启时「有数据 / 未到底 / 未在加载」出一行显式「加载更多（n / total）」，
+				首屏撑不满一屏、触底加载够不着时用；不传 more 则维持触底自动加载；
 				page-scroll 页面滚动模式（表单页：页面自身滚动 + 键盘余量）见登录页 / 新建 demo 页。
 			</text>
 		</view>
@@ -958,6 +969,14 @@ const ENTRY_ITEMS = [
 
 function onEntryPick(item) {
 	toast(`点击：${item.label}`);
+}
+
+// 加载更多可交互演示：每次 +4，满 12 转 finished（more-idle → more-finished 状态切换）
+const demoMoreLoaded = ref(4);
+
+function onDemoMore() {
+	demoMoreLoaded.value = Math.min(12, demoMoreLoaded.value + 4);
+	if (demoMoreLoaded.value >= 12) toast('已到底');
 }
 
 const btnLoading = ref(false);

@@ -79,7 +79,7 @@ App Shell 只收敛重复代码，不追求可移植；UI Kit 必须满足下面
 | `app-option-sheet` | uview `u-popup` | 例外，文件头已标注；选项卡片已走 `app-option-list` |
 | `app-skeleton` | uview `u-skeleton` | 骨架形状预设包装 |
 | `app-slider` | `config/theme.js` | 例外（2026-12-01 登记）：原生 slider 色 prop 只收字符串，默认色取 theme JS 镜像，不在组件里写死品牌 hex |
-| `app-list-state` | uview `u-empty` / `u-loadmore` / `u-loading-icon` | 状态编排类：可见态委托 uview 渲染，色经 `config/theme.js` 传入 |
+| `app-list-state` | uview `u-empty` / `u-loadmore` / `u-loading-icon` + `app-chevron` | 状态编排类：可见态委托 uview 渲染，色经 `config/theme.js` 传入；`more` 开启时出显式「加载更多」行 |
 | `app-hud-page` | App Shell 组件（navbar/modal/toast/loading/refresher/tabbar） | 项目级页壳 |
 | `app-modal` / `app-toast` / `app-loading` / `app-list-state` / `app-navbar` / `app-tabbar` / `app-refresher` | `store/` / `services/` / `route` / `platform` | 项目级，不追求移植 |
 

@@ -4,8 +4,13 @@
 
   把 useList 的四个互斥状态收敛成一条链，页面里从此不用重复写
   骨架 / 空态 / 失败重试 / 加载更·到底 的 v-if-v-else 模板：
-    firstLoading → 空 → 失败 → 加载中(分页) → 到底
+    firstLoading → 空 → 失败 → 加载中(分页) → 到底 → 显式加载更多（more 开启时）
   优先级在 status 计算属性里统一维护，页面各分支不可能再写出不一致的顺序。
+
+  显式加载更多（more-idle）：首屏几条可能撑不满一屏、触底加载够不着时，
+  传 more + loaded/total，组件在「有数据、未到底、未在加载」时渲染一行可点的
+  「加载更多（n / total）▾」（与到底线同一灰字语言），点击 emit('more')。
+  不传 more 则维持原行为（该档不渲染，触底自动加载的列表不需要显式入口）。
 
   渲染全部委托 uview-plus 现成组件，本组件只做「状态编排」，不造轮子：
     骨架 → u-skeleton（经 app-skeleton 预设形状）
@@ -78,6 +83,17 @@
 		:line="false"
 		:is-dot="false"
 	/>
+
+	<!-- 显式加载更多（more 开启）：与到底线同一「灰字一行」语言，整行可点 -->
+	<view
+		v-else-if="status === 'more-idle'"
+		class="lstate__more"
+		hover-class="lstate__more--hover"
+		@click="$emit('more')"
+	>
+		<text>{{ moreLabel }}</text>
+		<app-chevron direction="down" />
+	</view>
 </template>
 
 <script setup>
@@ -105,12 +121,18 @@ const props = defineProps({
 	emptyRetryText: { type: String, default: '刷新一下' },
 	errorRetryText: { type: String, default: '点击重试' },
 	loadingText: { type: String, default: '加载中…' },
-	finishedText: { type: String, default: '— 没有更多了 —' }
+	finishedText: { type: String, default: '— 没有更多了 —' },
+
+	// —— 显式加载更多（opt-in）：有数据、未到底、未在加载时出一行可点入口 ——
+	more: { type: Boolean, default: false },
+	loaded: { type: [Number, String], default: 0 },
+	total: { type: [Number, String], default: '' },
+	moreText: { type: String, default: '加载更多' }
 })
 
-defineEmits(['retry'])
+defineEmits(['retry', 'more'])
 
-// 状态优先级只在这一处定义：首屏 > 空 > 失败 > 分页加载 > 到底
+// 状态优先级只在这一处定义：首屏 > 空 > 失败 > 分页加载 > 到底 > 显式加载更多
 // 失败分两档：已有旧列表（hasItems）→ refresh-error，只补一行重试，不把整页换成错误态
 const status = computed(() => {
 	if (props.firstLoading) return props.skeletonType ? 'skeleton' : 'spinner'
@@ -118,7 +140,15 @@ const status = computed(() => {
 	if (props.error) return props.hasItems ? 'refresh-error' : 'error'
 	if (props.loading) return 'more-loading'
 	if (props.finished) return 'more-finished'
+	if (props.more && props.hasItems) return 'more-idle'
 	return 'none'
+})
+
+// 计数后缀：total 未传时只出文案，不拼「（n / ）」这种半成品
+const moreLabel = computed(() => {
+	const t = props.total
+	if (t === '' || t === null || t === undefined) return props.moreText
+	return `${props.moreText}（${props.loaded} / ${t}）`
 })
 
 // 错误文案归一：字符串直接用；ApiError（对象）取 message——u-empty 的 text 是
@@ -144,5 +174,19 @@ const errorText = computed(() => {
    占满整行，不能一起改（见 scaffold.scss 同段注释）。 */
 .state__more {
 	flex: none !important;
+}
+
+/* 显式加载更多行：与 u-loadmore 到底线同档灰字；padding 撑出整行点击区 */
+.lstate__more {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: $sp-3 0;
+	font-size: $fs-caption;
+	color: $text-muted;
+}
+
+.lstate__more--hover {
+	opacity: 0.7;
 }
 </style>

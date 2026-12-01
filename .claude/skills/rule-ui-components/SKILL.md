@@ -98,7 +98,7 @@ import { theme } from '@/config/theme';
 | `<app-toast />` | 全局 toast 渲染方，配合 `services/toast` | 每页挂一次；未挂时自动降级 `uni.showToast` |
 | `<app-loading />` | 全屏 loading 渲染方 | `show`(默认 null=全局模式)、`text`、`image`、`mask`(默认 false) |
 | `<app-skeleton />` | 骨架屏（包装 u-skeleton） | `loading`、`type`(list/card/text)、`rows`、`count`、`animate` |
-| `<app-list-state />` | 列表状态编排：骨架→空→失败（有旧列表 `hasItems` 时只补一行重试）→加载更→到底 | 直传 useList 的 `firstLoading/empty/error/hasItems/loading/finished`；`@retry` |
+| `<app-list-state />` | 列表状态编排：骨架→空→失败（有旧列表 `hasItems` 时只补一行重试）→加载更→到底→显式加载更多 | 直传 useList 的 `firstLoading/empty/error/hasItems/loading/finished`；可选 `more`（开启显式加载更多）、`loaded/total/moreText`；`@retry`、`@more` |
 | `<app-navbar />` | 自绘顶栏（pages.json `navigationStyle: custom`） | `title`、`brand`、`subtitle`、`showBack`、`backFallback`；高度问 `platform.getLayout()` |
 | `<app-tabbar />` | 自绘底部导航（可选中间 AI FAB） | `current`、`items`(`[{key,label,icon,page,ai?}]`)；`items` 为空不渲染 |
 | `<app-refresher />` | 下拉刷新指示器（三段态 + 自带浮层壳） | 配合 `usePullRefresh`：`show/state/lastAt/offset/top/tone` |
