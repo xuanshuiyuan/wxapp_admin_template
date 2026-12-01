@@ -3,7 +3,7 @@
 
   包装 uview-plus 的 u-skeleton，不重复造轮子；这层只补三件事：
     1. 形状预设（type），和 scaffold.scss 的真实版式对齐，骨架和到货内容形状一致：
-         list  模仿 .rows/.row 的列表行：方头像 72rpx + 标题 + 两行短条（徽标/说明位）
+         list  模仿 .list-item：方头像 72rpx + 标题 + 两行短条（徽标/说明位）
          card  模仿卡片内文字块：标题 + 几行正文
          text  纯段落（无头像无标题）
     2. 灰块颜色跟项目 token（uview 默认吃 --up-fill-color，主题不同会不可控）
@@ -94,7 +94,7 @@ const rows = computed(() => Number(props.rows) || shape.value.rows)
 	--up-skeleton-shimmer-color: #{$bg-card};
 }
 
-// 多条骨架之间的间隔，对齐 .rows/.row 的行距观感
+// 多条骨架之间的间隔，对齐 .list-item 的行距观感
 .app-skeleton--gap {
 	margin-bottom: $card-gap;
 }

@@ -1,6 +1,7 @@
 <!--
+  项目级组件（App Shell）：读 store/loading、配合请求层引用计数，不追求跨项目移植。
   自定义 loading（easycom 自动注册：页面里放 <app-loading /> 即可，无需 import）。
-  流光玻璃风格：纯 CSS 主色转圈（无网络依赖），也支持 OSS 动画图覆盖。
+  通用风格：纯 CSS 品牌色转圈（无网络依赖），也支持 OSS 动画图覆盖。
 
   为什么不用 uni.showLoading：视觉定制品，原生 API 改不了颜色/图标。
 
@@ -12,13 +13,13 @@
                                                     —— 页面自己的布尔量控制，同样是全屏遮罩，适合表单提交这类「整页等待」。
   模块内 / 按钮内的小转圈不要用本组件（它是全屏的），用 u-loading-icon；列表首屏用 app-skeleton。
 
-  转圈：默认纯 CSS 圆环（**主色紫** `$color-primary`），传 image 则改用 OSS 图（兼容旧配置）。
+  转圈：默认纯 CSS 圆环（主色），传 image 则改用 OSS 图（兼容旧配置）。
   遮罩：默认全透明 —— 根节点铺满屏幕只为拦截点击/滚动，不把页面压暗
   （loading 是短时反馈，变黑一下再变回来视觉很吵）；要暗遮罩传 :mask="true"。
 -->
 <template>
 	<view v-if="visible" class="app-loading" :class="{ 'app-loading--dim': mask }" @touchmove.stop.prevent>
-		<!-- 有自定义 image 时用 OSS 图，否则纯 CSS 主色转圈 -->
+		<!-- 有自定义 image 时用 OSS 图，否则纯 CSS 通用转圈 -->
 		<image v-if="hasImage" class="app-loading__img" :src="imgSrc" mode="aspectFit" @error="onImgError" />
 		<view v-else class="app-loading__spinner" />
 		<text v-if="showText" class="app-loading__text">{{ showText }}</text>
@@ -96,7 +97,7 @@ onBeforeUnmount(() => {
 	right: 0;
 	bottom: 0;
 	left: 0;
-	z-index: 10010;
+	z-index: $z-loading;
 	display: flex;
 	flex-direction: column;
 	align-items: center;
@@ -114,14 +115,16 @@ onBeforeUnmount(() => {
 	height: 96rpx;
 }
 
-// 品牌色 CSS 转圈（纯 CSS，无网络依赖）
+// 通用品牌色 CSS 转圈（纯 CSS，无网络依赖）
 .app-loading__spinner {
 	width: 72rpx;
 	height: 72rpx;
-	border: 6rpx solid $bg-fill; // 浅底圈
+	border: 6rpx solid rgba($color-primary, 0.14); // 主色淡底圈
 	border-top-color: $color-primary; // 主色高亮弧
-	border-right-color: $color-data; // 数据青第二弧（做出「两根弧」的流转感）
+	border-right-color: $color-primary-dark; // 深主色，转起来有渐变感
 	border-radius: 50%;
+	// 主色柔光：浅底上转圈更「亮」，与流光舱体同一通电语言
+	box-shadow: 0 0 16rpx rgba($color-primary, 0.22);
 	animation: al-spin 0.8s linear infinite;
 }
 

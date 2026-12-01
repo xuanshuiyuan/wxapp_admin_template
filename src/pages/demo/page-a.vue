@@ -48,6 +48,7 @@
 		<!-- 全局渲染方：缺了它们，{ loading:true } 会降级成原生、守卫弹窗不会出现 -->
 		<app-loading :mask="true" />
 		<app-modal />
+		<app-toast />
 	</view>
 </template>
 

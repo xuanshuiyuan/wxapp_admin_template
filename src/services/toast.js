@@ -4,6 +4,8 @@
 // 也不需要业务代码到处补 hideLoading。
 // 渲染走自定义组件 <app-loading />（品牌转圈图，状态在 store/loading）；
 // 当前页面没挂组件时自动降级 uni.showLoading，保证 loading 永远有人收尾。
+// toast 自 2026-12-01 起也走自绘 <app-toast />（圆角/配色跟主题），
+// 同样是「有实例就用自绘、没有就降级 uni.showToast」，调用方签名一个字没变。
 //
 // ★ 上屏/收屏带节奏（2026-11-12 用户定）：延迟 200ms 再上屏、上屏后至少停留 300ms。
 //   为什么要延迟：接口一快（<200ms）转圈只闪一帧，观感像页面在抖；快请求干脆不渲染。
@@ -12,6 +14,7 @@
 // ---------------------------------------------------------------------------
 
 import { loadingState, hasLoadingInstance } from '@/store/loading';
+import { hasToastInstance, pushToast } from '@/store/toast';
 import { LOADING_MIN_VISIBLE_MS, LOADING_SHOW_DELAY_MS } from '@/config/app';
 
 let loadingCount = 0;
@@ -27,8 +30,15 @@ let pendingTitle = '';
 
 export function toast(message, icon = 'none', duration = 2000) {
 	if (!message) return Promise.resolve();
+	const text = String(message);
+	// 页面挂了 <app-toast /> → 自绘（配色/圆角跟主题）；没挂 → 原生兜底。
+	// 与 loading 的「有实例用组件、无实例降级原生」同一套口径：宁可样式旧，不能「发了没人渲染」。
+	if (hasToastInstance()) {
+		pushToast(text, icon, duration);
+		return new Promise(resolve => setTimeout(resolve, duration));
+	}
 	return new Promise(resolve => {
-		uni.showToast({ title: String(message), icon, duration, complete: () => setTimeout(resolve, duration) });
+		uni.showToast({ title: text, icon, duration, complete: () => setTimeout(resolve, duration) });
 	});
 }
 

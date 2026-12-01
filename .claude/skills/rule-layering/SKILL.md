@@ -36,6 +36,20 @@ description: 当需要新建文件、新增一个能力、或不确定某段代�
 **跨页通用的 UI 组件** → `src/components/app-<name>/app-<name>.vue`
 （easycom 免 import；**目录名与文件名必须同名**）。
 
+### UI Kit 与 App Shell 的边界（2026-12 组件库迁移版）
+
+- **UI Kit（可移植）**：`app-icon/chevron/section/button/icon-button/footer-bar/search/input/
+  form-row/form-picker/slider/switch/option-list/filter-chips/filter-sheet/entry-grid/result-row/
+  list-row/field-editor/field-text/field-options/field-datetime/field-upload/chat-composer/
+  seg-tabs/skeleton/option-sheet/chip-group/field-block/result-head`。
+  只依赖 vue + 其它 UI Kit 组件（图标统一走 `app-icon`），**零 `api/` `services/` `store/` `config/`
+  `composables/` 依赖**（登记例外见 `.claude/project-meta/ui-kit.md`），样式一组 CSS 变量，可整体搬到另一个 uni-app 项目。
+- **App Shell（项目级）**：`app-hud-page/navbar/tabbar/modal/toast/loading/refresher/list-state`。
+  允许依赖 `services/`（route/platform/toast）、`store/` 与页面壳约定；只收敛本项目重复结构，不追求跨项目移植。
+- **页面专用组件**：放 `pages/<页>/components/`（分包页同理），页面显式 import；第二个页面要用时再提升到 `components/`。
+- 完整 props 表、依赖清单与验收骨架见 `rule-ui-components` + `.claude/project-meta/ui-kit.md`；
+  新增组件必须在 `pages-sub/showcase` 有示例。
+
 ## 依赖方向（硬约束）
 
 ```

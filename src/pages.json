@@ -89,6 +89,17 @@
 						"backgroundColor": "#FAFAFE",
 						"backgroundColorTop": "#FAFAFE"
 					}
+				},
+				{
+					// 组件演示页：全部 app-* 组件的可交互示例（分包，按需下载）
+					"path": "showcase/index",
+					"style": {
+						"navigationStyle": "custom",
+						"navigationBarTitleText": "组件演示",
+						"navigationBarTextStyle": "black",
+						"backgroundColor": "#FAFAFE",
+						"backgroundColorTop": "#FAFAFE"
+					}
 				}
 			]
 		}

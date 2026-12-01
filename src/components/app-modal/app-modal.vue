@@ -1,7 +1,8 @@
 <!--
+  项目级组件（App Shell）：读 store/modal、配合 composables/useModal，不追求跨项目移植。
   全局弹窗容器：页面模板里放一次 <app-modal />，业务代码通过 composables/useModal 调起。
   这里只负责渲染与回收用户操作，不写任何业务判断。
-  流光玻璃风格：白卡 + 大圆角（`$rd-panel`）/ **主色紫按钮** / 紧凑内边距。
+  通用风格：卡片直角小圆角 / 主色按钮 / 紧凑内边距。
 
   为什么不用 u-modal：
     1) 卡片下方的 ✕ 会落进 u-modal 的白色内容区里（白图标压白底＝看不见），
@@ -27,7 +28,7 @@
 				<!-- 图标 + 标题 -->
 				<view class="app-modal__head">
 					<view class="app-modal__icon">
-						<u-icon name="info-circle-fill" size="28" :color="theme.primary" />
+						<app-icon name="info-circle-fill" :size="28" :color="theme.primary" />
 					</view>
 					<text class="app-modal__title">{{ current.title }}</text>
 				</view>
@@ -37,7 +38,9 @@
 					<text class="app-modal__text">{{ current.content }}</text>
 				</scroll-view>
 
-				<!-- 操作按钮 -->
+				<!-- 操作按钮：76rpx 高是 2026-10-29 定版视觉，不在 app-button 的 sm/md/lg 档内；
+				     调用方挂宿主类改组件变量在 MP 端会被组件内部声明盖掉，故保留自绘。
+				     与 app-result-row 胶囊重复（min-6）同批，后续统一抽档再收进 app-button -->
 				<view class="app-modal__footer">
 					<view
 						v-if="current.showCancel && current.cancelText"
@@ -61,7 +64,7 @@
 
 			<!-- 关闭：卡片下方居中的半透明圆钮 -->
 			<view v-if="current.close" class="app-modal__close" @click="onClose">
-				<u-icon name="close" size="24" :color="theme.textInverse" />
+				<app-icon name="close" :size="24" :color="theme.textInverse" />
 			</view>
 		</view>
 	</view>
@@ -85,11 +88,29 @@ const onMask = () => {
 	if (current.value && current.value.close) onClose()
 }
 
-// 弹窗期间锁底层页面滚动
-const stopLockWatch = watch(current, visible => (visible ? lockPageScroll() : unlockPageScroll()))
+// 弹窗期间锁底层页面滚动。
+// ⚠️ 记账式锁（与 app-loading 同款）：只锁/解自己那一次（locked 标志），且挂载时对齐初始态。
+// 全局守卫弹窗可能跨页存续——新页的 app-modal 挂载时 current 已为真，watch 不挂 immediate
+// 就不会补锁；settle / 卸载时若不看 locked 直接 unlock，会投「幻影 unlock」把别人
+// （loading / 其它浮层）的引用计数减穿。
+let locked = false
+function syncScrollLock(showing) {
+	if (showing && !locked) {
+		locked = true
+		lockPageScroll()
+	} else if (!showing && locked) {
+		locked = false
+		unlockPageScroll()
+	}
+}
+const stopLockWatch = watch(current, syncScrollLock)
+syncScrollLock(current.value)
 onBeforeUnmount(() => {
 	stopLockWatch()
-	if (current.value) unlockPageScroll()
+	if (locked) {
+		locked = false
+		unlockPageScroll()
+	}
 })
 </script>
 
@@ -100,10 +121,7 @@ onBeforeUnmount(() => {
 	right: 0;
 	bottom: 0;
 	left: 0;
-	/* 必须高于 uview 弹层族（u-popup / u-picker / u-datetime-picker 默认 10075）：
-	   管理员列表的「分配角色」是页内 u-popup，点「保存角色」再弹确认框时，
-	   原 10000 会让确认框被弹层盖住（2026-10-30 用户反馈） */
-	z-index: 20000;
+	z-index: $z-modal;
 	display: flex;
 	align-items: center;
 	justify-content: center;
@@ -115,7 +133,7 @@ onBeforeUnmount(() => {
 	right: 0;
 	bottom: 0;
 	left: 0;
-	background-color: rgba($text-title, 0.55);
+	background-color: $bg-mask;
 	animation: am-fade 0.2s ease-out;
 }
 
@@ -132,27 +150,28 @@ onBeforeUnmount(() => {
 	box-sizing: border-box;
 	padding: $card-padding;
 	padding-top: calc($card-padding + 2rpx);
-	border-radius: $rd-card; // 40rpx（= theme.scss $rd-card 的真实值）
+	border-radius: $rd-card; // 34rpx（R1 薄荷白）
 	background-color: $bg-card;
 	box-shadow: $shadow-float; // 浮层阴影
 	animation: am-pop 0.22s cubic-bezier(0.2, 0.9, 0.32, 1.14);
 	overflow: hidden;
 }
 
-// 顶部品牌色装饰条
+// 顶部主色装饰条
 .app-modal__accent {
 	position: absolute;
 	top: 0;
 	left: 0;
 	right: 0;
 	height: 6rpx;
-	background-color: $color-primary;
+	background: linear-gradient(90deg, $color-primary, $color-primary-dark);
 }
 
 // 图标 + 标题行
 .app-modal__head {
 	display: flex;
 	align-items: center;
+	// 2026-10-29：标题行**保持居中**（用户明确要求）；正文两端对齐，两者互不影响
 	justify-content: center;
 	margin-top: $sp-1;
 }
@@ -168,12 +187,10 @@ onBeforeUnmount(() => {
 
 .app-modal__title {
 	margin-left: $sp-2;
-	font-size: $fs-label; // 29rpx
+	font-size: $fs-label; // 29rpx（通用 15pt）
 	font-weight: $fw-semibold;
 	color: $text-title;
 	line-height: $lh-label;
-	// 标题过长换行时也保持居中（单行时由 head 的 justify-content 居中）
-	text-align: center;
 }
 
 // 内容区
@@ -185,20 +202,19 @@ onBeforeUnmount(() => {
 
 .app-modal__text {
 	display: block;
-	font-size: $fs-body; // 25rpx
+	font-size: $fs-body; // 25rpx（13pt）
 	line-height: $lh-loose;
 	color: $text-sub;
-	/* 标题居中、正文**两端对齐**（用户 2026-10-30 定）：多行提示左右边缘都贴齐，
-	   标题仍由 .app-modal__head 的 justify-content: center 保持居中 */
+	// 2026-10-29 用户定：**两端对齐**——居中对齐换行后短行左右缩进、左对齐右缘参差，
+	// 两端对齐后多行是一条齐边的段落；最后一行按左对齐收（text-align-last 显式写死）
 	text-align: justify;
-	/* 保留调用方文案里的换行（如「初始密码：…\n请转告本人」），否则会挤成一行 */
-	white-space: pre-line;
+	text-align-last: left;
 	word-break: break-all;
 }
 
 // 操作按钮
 // 按钮间距走「取消键右外边距」而不是 `gap`：本组件是每页都渲染的基础设施件，
-// 而小程序老内核对 flex gap 支持不稳（rule-style-tokens 的 CSS 禁忌清单）。单按钮档（--alone）本就无间距，
+// 而小程序老内核对 flex gap 支持不稳（rule-style-css 黑名单）。单按钮档（--alone）本就无间距，
 // 故挂在 ghost 上——它出现时后面必有主按钮，两键等宽分配与 gap 版一致
 .app-modal__footer {
 	display: flex;
@@ -212,23 +228,23 @@ onBeforeUnmount(() => {
 .app-modal__btn {
 	flex: 1;
 	height: 76rpx;
-	border-radius: $rd-chip; // 12rpx（= theme.scss $rd-chip 的真实值）
+	border-radius: $rd-button; // 20rpx（R1 薄荷白）
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	font-size: $fs-cta; // 33rpx
+	font-size: $fs-cta; // 33rpx（通用 17pt CTA）
 	font-weight: $fw-semibold;
 	font-family: inherit;
 	border: none;
 
 	&--primary {
-		background-color: $color-primary;
-		color: $text-on-primary;
+		background: linear-gradient(135deg, $color-primary, $color-primary-dark);
+		color: $text-on-yellow;
 	}
 
 	&--ghost {
-		background-color: $bg-fill;
-		color: $text-title;
+		background-color: $bg-fill-chip;
+		color: $text-main;
 	}
 
 	&--hover {

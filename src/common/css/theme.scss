@@ -26,6 +26,13 @@ $color-primary-light: #EFEDFF;       // 主色浅底（= rgba($color-primary,.12
 $color-primary-soft: rgba(109, 91, 255, 0.12);
 $color-primary-ring: rgba(109, 91, 255, 0.16);   // 输入框聚焦光圈（桌面端 3px）
 
+// 旧 UI Kit 兼容档（2026-12-01 随 app-* 组件库迁入）：
+// 组件样式全部走 token，但历史组件用到 deep / mid / secondary 三档，
+// 用管理端紫色体系推导，不引入 C 端薄荷绿。
+$color-primary-deep: #3F2FA8;        // 深主色底（FAB / 深色按钮底）
+$color-primary-mid: #C9C1FF;         // 主色中浅（禁用 / 装饰）
+$color-secondary: #8B5CF6;           // 次级紫（渐变高光 / FAB）
+
 // 数据强调色：设计稿里前两张指标数字 / 迷你折线用它。
 // 语义与主色独立 —— 主色讲「可点的」，它讲「数字」。日后调其一不该牵动另一个。
 $color-data: #22C3E6;
@@ -40,6 +47,23 @@ $color-info: #8B86A8;                // 中性信息 = 弱文字色（设计稿�
 $color-success-light: rgba(18, 183, 106, 0.12);
 $color-warning-light: rgba(247, 144, 9, 0.14);
 $color-danger-light: rgba(240, 68, 56, 0.12);
+
+// 深字档：浅底 chip / 胶囊上的文字色（组件库迁入时补齐，值由状态色压深推导）
+$color-success-dark: #0E8A52;
+$color-warning-dark: #C77700;
+$color-warning-text: #C77700;             // 暖色 chip 文字（浅底对比不足压深）
+$color-warning-text-soft: #D08A33;
+$color-danger-dark: #C93227;
+$color-info-light: rgba(139, 134, 168, 0.12);
+$color-info-dark: #6F6A8A;
+
+// 辅助紫（分类图标 / 标签）：与主色同族但语义独立，不要拿 $color-primary 代替
+$color-purple: #8B5CF6;
+$color-purple-light: rgba(139, 92, 246, 0.12);
+
+// 促销 / 来源标签（暖色底 + 深暖字）
+$color-tag-warm-bg: rgba(247, 144, 9, 0.14);
+$color-tag-warm-fg: #B26A00;
 
 // ============================
 // 文字
@@ -58,6 +82,9 @@ $text-inverse: #FFFFFF;
 $text-on-primary: #FFFFFF;           // 主色底上的字（CTA / 主色 chip）
 $text-on-aurora: #FFFFFF;            // 极光渐变上的主字
 $text-on-aurora-2: rgba(255, 255, 255, 0.78);  // 极光渐变上的次要字（日期 / 副标）
+// 旧 UI Kit 兼容名：主色实底上的白字（历史组件用它，语义同 $text-on-primary）
+$text-on-yellow: #FFFFFF;
+$text-on-yellow-2: rgba(255, 255, 255, 0.7);
 
 // ============================
 // 背景与填充
@@ -67,6 +94,9 @@ $bg-card: #FFFFFF;                   // 卡片
 // 填充档（输入框常态 / 次级块）：稿里浅底档是 #F1F0F7（卡内线）与 #FAFAFE（内容区），
 // 输入框这种「块状浅底」稿内没有 —— 取 ink-1 的 4% 推导，与 $bg-hover 同族
 $bg-fill: #F4F3FA;
+// 旧 UI Kit 兼容名：弱填充 / 芯片底（组件库把这两档当语义名用）
+$bg-fill-weak: #F6F5FC;
+$bg-fill-chip: #F4F3FA;
 $bg-hover: #F6F5FC;                  // 按下 / hover
 $bg-mask: rgba(26, 23, 48, 0.45);    // 遮罩（用墨色而非纯黑，与冷紫页面底同族）
 // 角标档：压在缩略图 / 图片上的小控件底（如上传列表的删除按钮）。
@@ -97,6 +127,13 @@ $glass-blur: blur(20px) saturate(1.4);
 // ============================
 $border-color: #EFEDF7;              // 卡片描边（稿内卡内线 #F1F0F7 的同族）
 $divider-color: #F1F0F7;             // 行内发丝线（稿内 1px 竖/横线就是这个值）
+// 旧 UI Kit 兼容名：Hero / 选中浅标签的描边
+$border-hero: #E4E0FF;
+$line-chip: #DDD8FA;
+
+// ★ 导航栏 / tabBar / pages.json 窗口底色的唯一真源（三处必须同值）。
+// 导航栏背景必须是纯色：下拉回弹时露出的窗口区用 pages.json 的同值纯色
+$nav-solid: #FFFFFF;
 
 // ============================
 // 字号（rpx，390pt × 1.923）
@@ -204,6 +241,12 @@ $rd-card: 40rpx;      // 20px → 卡片
 $rd-control: 28rpx;   // 14px → 输入框 / 按钮
 $rd-chip: 12rpx;      // 6px → 标签
 $rd-pill: 999rpx;     // 胶囊（CTA / 头像 / 圆形底盘）
+// 旧 UI Kit 兼容档（组件库迁入）：按组件原尺寸保留，不强行并到 panel/card/control，
+// 否则已成型组件的观感会整体变样。
+$rd-tile: 30rpx;      // 小卡 / 瓦片
+$rd-tag: 999rpx;      // 标签 / 胶囊
+$rd-button: 20rpx;    // 按钮 / Toast
+$rd-tab: 18rpx;       // 分段 Tab / 小图标底盘
 
 // 旧名兼容
 $rd-sm: $rd-chip;
@@ -221,6 +264,7 @@ $shadow-glass: 0 16rpx 40rpx rgba(76, 54, 160, 0.20);      // 玻璃卡（骑缝
 $shadow-float: 0 16rpx 40rpx rgba(26, 23, 48, 0.18);       // 弹层 / 浮层
 $shadow-bottom-bar: 0 -4rpx 16rpx rgba(26, 23, 48, 0.06);
 $shadow-cta: 0 10rpx 24rpx rgba(124, 92, 255, 0.35);       // 极光 CTA 的彩色柔影
+$shadow-tab: 0 4rpx 10rpx rgba(26, 23, 48, 0.05);          // 分段 Tab / 选中芯片（组件库兼容档）
 
 // ============================
 // 组件尺寸
@@ -239,9 +283,17 @@ $size-tabbar-h: 92rpx;        // 46px → 二级页的**固定 tab 条**高（�
 // ============================
 // z-index
 // ============================
+// 下拉刷新指示器：刻意低于导航栏，上半截滑进栏体时被纯色栏盖住（见 app-refresher）
+$z-refresher: 90;
 $z-nav: 100;
 $z-bottom-bar: 200;
 $z-popover: 500;
+// 全屏字段编辑层：盖过 uview 弹层族（约 10075），低于全局弹窗
+$z-editor: 15000;
+// 浮层顺序：loading 只挡页面；modal 必须高于 uview 弹层族；toast 永远在最上
+$z-loading: 9000;
+$z-modal: 20000;
+$z-toast: 22000;
 
 // ============================
 // 动效

@@ -1,35 +1,45 @@
 <!--
-  自绘顶栏（easycom 自动注册）—— 「流光玻璃」语言版（2026-10-26 随全站换风格重写）。
-
-  ✅ **已被消费**：`pages/demo/page-a`、`pages/demo/page-b`、`pages/common/*` 等二级页
-  （要「返回 + 标题」）。不用它的两页：绑定页是整屏极光（无顶栏）、首页是自绘的极光头部
-  （「工作台 + 头像」复合头，比通用顶栏复杂）。本组件与 pages.json 的
-  navigationStyle:custom、services/platform 的 getLayout() 是配套的基础设施。
-
-  改动要点（与旧 HUD 版的区别）：
-  · 去掉「左侧品牌黄竖条 + 栏底流光发丝动画」——新体系禁止装饰动画，标题靠字号字重分层；
-  · 底色由「墨纱叠冷蓝」改为白底 + 底部发丝线（压在任意页面底上都成立）；
-  · 高度仍只问 getLayout()（状态栏 + 胶囊反推导航高，进程内缓存），页面/组件零条件编译。
+  项目级组件（App Shell）：依赖本项目的 services / route / 页面壳约定，不追求跨项目移植。
+  自绘顶栏（easycom 自动注册；原生导航栏做不了 HUD 语言，改自绘）：
+  · 高度只问 services/platform getLayout()（状态栏 + 胶囊反推导航高，进程内缓存；H5 状态栏 0），
+    页面/组件层零条件编译；
+  · 微信原生胶囊无法隐藏：右侧预留 capsuleReserve 让出胶囊宽度；
+  · 固定顶栏 + 同高等宽占位块（在流内），页面不用自己预留 top 间距；
+  · 栏底 2rpx 流光发丝与舱体描边同语言。
+  showBack 用于非 tab 页；tabBar 首页不传。
+  品牌档 Logo 单字取 config/app 的 BRAND_LOGO_TEXT（复制模板开新项目改那一处，不在组件里写死）。
 -->
 <template>
-	<view class="nb">
+	<view class="app-navbar">
 		<!-- 占位块：与固定栏等高，滚动时内容从栏下露出而不是顶到屏幕上沿 -->
-		<view class="nb__space" :style="{ height: bar.customBarHeight + 'px' }"></view>
-		<view class="nb__bar" :style="{ paddingTop: bar.statusBarHeight + 'px' }">
+		<view class="app-navbar__space" :style="{ height: bar.customBarHeight + 'px' }"></view>
+		<view class="app-navbar__bar" :style="{ paddingTop: bar.statusBarHeight + 'px' }">
 			<view
-				class="nb__content"
+				class="app-navbar__content"
 				:style="{
 					height: bar.navBarHeight + 'px',
 					paddingRight: bar.capsuleReserve ? bar.capsuleReserve + 'px' : '',
 				}"
 			>
-				<view v-if="showBack" class="nb__back" hover-class="nb__back--hover" @click="onBack">
-					<u-icon name="arrow-left" :size="20" :color="theme.textTitle" />
+				<view v-if="showBack" class="app-navbar__back" hover-class="app-navbar__back--hover" @click="onBack">
+					<text class="app-navbar__back-icon">‹</text>
 				</view>
-				<view class="nb__title-wrap">
-					<text class="nb__title">{{ title }}</text>
+				<!-- 品牌档：首页用「Logo + 主标题 + 副标题」的落地页顶栏；
+				     其它页保持「主色竖条 + 标题」的模块顶栏语言 -->
+				<view v-if="brand" class="app-navbar__logo">
+					<text class="app-navbar__logo-text">{{ BRAND_LOGO_TEXT }}</text>
+				</view>
+				<view class="app-navbar__title-wrap">
+					<!-- 标题主色竖条：scaffold .card__title 的放大版，模块标题同一语言 -->
+					<view v-if="!brand" class="app-navbar__title-bar"></view>
+					<view class="app-navbar__titles">
+						<text class="app-navbar__title">{{ title }}</text>
+						<text v-if="subtitle" class="app-navbar__subtitle">{{ subtitle }}</text>
+					</view>
 				</view>
 			</view>
+			<!-- 栏底流光发丝：与舱体描边同参数，五个模块和顶栏连成一套 -->
+			<view class="app-navbar__flow"></view>
 		</view>
 	</view>
 </template>
@@ -37,71 +47,164 @@
 <script setup>
 import { getLayout } from '@/services/platform';
 import { route } from '@/services/route';
-import { theme } from '@/config/theme';
+import { BRAND_LOGO_TEXT } from '@/config/app';
 
-defineProps({
+const props = defineProps({
 	title: { type: String, default: '' },
+	// 副标题：仅品牌档（brand=true）常用；普通模块顶栏不传
+	subtitle: { type: String, default: '' },
+	// 品牌档：显示 Logo 方块、隐藏主色竖条（首页顶栏）
+	brand: { type: Boolean, default: false },
 	showBack: { type: Boolean, default: false },
+	// 栈为空时的兜底页（H5 直链 / 分享落地）。默认不传 = HOME_PAGE（route.back 自己的默认值）；
+	// 订单详情这类「从消息直达也应回列表」的页面传自己的列表页。
+	backFallback: { type: String, default: '' },
 });
 
 // 布局尺寸进程内固定，无需响应式；H5 状态栏为 0 时 paddingTop 自然为 0
 const bar = getLayout();
 
 function onBack() {
+	if (props.backFallback) return route.back(props.backFallback);
 	route.back();
 }
 </script>
 
 <style lang="scss" scoped>
-.nb__space {
+.app-navbar__space {
 	width: 100%;
 }
 
-.nb__bar {
+.app-navbar__bar {
 	position: fixed;
 	top: 0;
 	left: 0;
 	right: 0;
 	z-index: $z-nav;
-	// 纯白底 + 底部发丝线：微信下拉回弹会连 fixed 栏一起平移，露出区是窗口纯色底——
-	// 栏若带渐变/透明就会与露出区色差成「一大块空白」，故用不透明纯色
-	background-color: $bg-card;
-	border-bottom: 1rpx solid $divider-color;
+	// 纯色！直接用 $nav-solid（R1 薄荷白 = #FFFFFF），与 pages.json 窗口底色同值：
+	// 微信下拉回弹会连 fixed 栏一起平移，露出区是窗口纯色底——栏若带渐变、或与窗口不同值，
+	// 就会色差成「一大块空白」；同值纯色让回弹观感变成「导航栏临时变高」。
+	// ⚠️ 别再手算颜色：始终取 $nav-solid 这一个 token，改主题时三处一起变。
+	background: $nav-solid;
 }
 
-.nb__content {
+.app-navbar__content {
 	display: flex;
 	align-items: center;
 	padding: 0 $page-padding;
 	// 微信端 paddingRight 由 capsuleReserve 内联覆盖（给原生胶囊让位），其余端走这里的默认值
 }
 
-.nb__back {
+.app-navbar__back {
 	width: $size-icon-button;
 	height: 100%;
-	margin-left: -$sp-2; // 热区外扩，视觉与页面左边距对齐
+	margin-left: -$sp-2; // 热区外扩、视觉与标题竖条对齐
 	display: flex;
 	align-items: center;
 }
 
-.nb__back--hover {
+.app-navbar__back--hover {
 	opacity: 0.7;
 }
 
-.nb__title-wrap {
+.app-navbar__back-icon {
+	font-size: 56rpx;
+	line-height: 1;
+	font-weight: $fw-bold;
+	color: $text-title;
+	margin-top: -8rpx;
+}
+
+/* 品牌 Logo：主色渐变方块 + 单字，和首页 Hero 的「AI 登录」同一套视觉 */
+.app-navbar__logo {
+	width: 56rpx;
+	height: 56rpx;
+	margin-right: $sp-2;
+	flex-shrink: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: $rd-button;
+	background: linear-gradient(145deg, $color-secondary, $color-primary-dark);
+	box-shadow: 0 6rpx 14rpx -7rpx rgba($color-primary, 0.7);
+}
+
+.app-navbar__logo-text {
+	font-size: 26rpx;
+	font-weight: $fw-bold;
+	color: $text-inverse;
+	line-height: 1;
+}
+
+.app-navbar__title-wrap {
 	flex: 1;
 	display: flex;
 	align-items: center;
 	overflow: hidden;
 }
 
-.nb__title {
-	font-size: $fs-cta; // 33rpx（17px）
-	font-weight: $fw-semibold;
-	color: $text-title;
-	line-height: $lh-cta;
+.app-navbar__titles {
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	min-width: 0;
+}
+
+.app-navbar__subtitle {
+	margin-top: 2rpx;
+	font-size: 17rpx;
+	color: $text-sub;
+	letter-spacing: 0.4rpx;
+	line-height: 1.2;
 	overflow: hidden;
 	white-space: nowrap;
 	text-overflow: ellipsis;
 }
+
+.app-navbar__title-bar {
+	width: 6rpx;
+	height: 32rpx;
+	border-radius: $rd-pill;
+	background: linear-gradient(180deg, $color-primary, $color-primary-dark);
+	margin-right: $sp-2;
+	flex-shrink: 0;
+}
+
+.app-navbar__title {
+	font-size: $fs-price;
+	font-weight: $fw-semibold;
+	color: $text-title;
+	letter-spacing: 1rpx;
+	line-height: 1;
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
+/* 流光发丝：与 scaffold hud-flow 同配方；keyframes 本地定义（scoped 会改写动画名） */
+.app-navbar__flow {
+	height: 2rpx;
+	background: linear-gradient(
+		115deg,
+		rgba($color-primary, 0.3) 0%,
+		rgba($color-primary, 1) 12%,
+		rgba($color-primary, 0.22) 26%,
+		rgba($text-title, 0.1) 50%,
+		rgba($color-primary, 0.22) 74%,
+		rgba($color-primary, 1) 88%,
+		rgba($color-primary, 0.3) 100%
+	);
+	background-size: 200% 200%;
+	animation: app-navbar-flow 4.5s linear infinite;
+}
+
+@keyframes app-navbar-flow {
+	0% {
+		background-position: 0% 0%;
+	}
+	100% {
+		background-position: 100% 100%;
+	}
+}
+
 </style>

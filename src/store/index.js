@@ -9,3 +9,4 @@
 export { userState, syncUser, resetUser } from './user';
 export { modalState, pushModal, settleModal } from './modal';
 export { loadingState } from './loading';
+export { toastState } from './toast';

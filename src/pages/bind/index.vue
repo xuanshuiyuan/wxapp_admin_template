@@ -92,6 +92,7 @@
 
 		<!-- 全局单例渲染方：少了它们 toast / 守卫弹框（账号禁用 / 未配角色）会静默降级成原生样式 -->
 		<app-modal />
+		<app-toast />
 		<app-loading :mask="true" />
 	</view>
 </template>

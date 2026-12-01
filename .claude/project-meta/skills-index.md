@@ -9,14 +9,14 @@
 
 | skill | 何时用 |
 |---|---|
-| `rule-layering` | 新建文件 / 不确定代码该放哪层 / 判断「这段逻辑是不是写错层了」 |
+| `rule-layering` | 新建文件 / 不确定代码该放哪层 / 判断「这段逻辑是不是写错层了」（含源仓结构 skill 的 UI Kit / App Shell 边界） |
 | `rule-coding-basics` | 命名、注释、函数长度、const/let、魔法数字、调试代码 |
 | `rule-request-chain` | 发 HTTP 请求、处理接口失败、设置 `toast/loading/authRetry/guard` |
 | `rule-session-guards` | 登录态读写、登录拦截、权限门、账号受限状态、新增全局业务码 |
 | `rule-api-registry` | 新增接口 / 错误码 / 枚举 / 环境常量（`endpoints.js` / `dict.js` / `app.js`） |
 | `rule-page-services` | 弹窗、loading、跳转返回、登录拦截跳转、多弹窗叠层问题 |
-| `rule-ui-components` | 选组件、封装公共组件、uview 不生效 / easycom 报错 |
-| `rule-style-tokens` | 颜色 / 字号 / 间距 / 圆角 / 阴影、scaffold 版式块、流光玻璃 |
+| `rule-ui-components` | 选组件、封装公共组件、uview 不生效 / easycom 报错；组件注册表见 `project-meta/ui-kit.md` |
+| `rule-style-tokens` | 颜色 / 字号 / 间距 / 圆角 / 阴影、scaffold 版式块、流光玻璃、UI Kit 组件样式契约（含源仓样式 skill 内容） |
 | `rule-multi-platform` | 区分运行端、设备能力、条件编译、多端行为差异 |
 | `rule-add-page` | 新增页面 / 列表页 / 表单页 / 详情页的完整流程 |
 | `rule-performance` | 长列表、渲染体积、请求去重、分包、图片 |

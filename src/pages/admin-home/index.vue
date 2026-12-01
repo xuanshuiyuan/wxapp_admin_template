@@ -183,6 +183,7 @@
 		     守卫弹框（账号禁用 / 未配角色）也需要它出现在 v-if 之外 -->
 		<app-loading :mask="true" />
 		<app-modal />
+		<app-toast />
 	</view>
 </template>
 

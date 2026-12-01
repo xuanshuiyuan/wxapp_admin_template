@@ -31,7 +31,8 @@ export {
 	PAGE_DEMO_A,
 	PAGE_DEMO_B,
 	PAGE_FIELD_EDITOR,
-	PAGE_REGION_PICKER
+	PAGE_REGION_PICKER,
+	PAGE_SHOWCASE
 } from '@/config/access';
 
 /**

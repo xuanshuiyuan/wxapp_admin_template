@@ -17,15 +17,32 @@ export const theme = {
 	// 品牌色
 	primary: '#6D5BFF',
 	primaryDark: '#5A48E8',
+	primaryDeep: '#3F2FA8',
 	primaryLight: '#EFEDFF',
+	primaryMid: '#C9C1FF',
+	secondary: '#8B5CF6',
 	// 数据强调（数字/图表）—— 语义独立于主色
 	data: '#22C3E6',
 
 	// 状态色
 	success: '#12B76A',
+	successDark: '#0E8A52',
+	successLight: 'rgba(18, 183, 106, 0.12)',
 	warning: '#F79009',
+	warningDark: '#C77700',
+	warningLight: 'rgba(247, 144, 9, 0.14)',
+	warningText: '#C77700',
+	warningTextSoft: '#D08A33',
 	danger: '#F04438',
+	dangerDark: '#C93227',
+	dangerLight: 'rgba(240, 68, 56, 0.12)',
 	info: '#8B86A8',
+	infoDark: '#6F6A8A',
+	infoLight: 'rgba(139, 134, 168, 0.12)',
+	purple: '#8B5CF6',
+	purpleLight: 'rgba(139, 92, 246, 0.12)',
+	tagWarmBg: 'rgba(247, 144, 9, 0.14)',
+	tagWarmFg: '#B26A00',
 
 	// 文字（title 与 main 同值：稿里正文与标题同一个墨色，靠字重分层）
 	textTitle: '#1A1730',
@@ -36,16 +53,23 @@ export const theme = {
 	textInverse: '#FFFFFF',
 	textOnPrimary: '#FFFFFF', // 主色底上的字（CTA / 主色 chip 的 color prop 用）
 	textOnAurora: '#FFFFFF', // 极光渐变上的字
+	// 旧 UI Kit 兼容名（主色实底白字）
+	textOnYellow: '#FFFFFF',
 
 	// 背景与填充
 	bgPage: '#FAFAFE',
 	bgCard: '#FFFFFF',
 	bgFill: '#F4F3FA',
+	bgFillWeak: '#F6F5FC',
+	bgFillChip: '#F4F3FA',
 	bgHover: '#F6F5FC',
+	navSolid: '#FFFFFF',
 
 	// 描边
 	border: '#EFEDF7',
 	divider: '#F1F0F7',
+	borderHero: '#E4E0FF',
+	lineChip: '#DDD8FA',
 
 	// 占位（图标缺省色等）
 	iconPlaceholder: '#C6C2D6',

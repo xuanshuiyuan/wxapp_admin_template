@@ -7,7 +7,7 @@
 | 项 | 值 |
 |---|---|
 | 系统版本 | `v1.0.0`（模板） |
-| 最后同步 | 2026-11-30 |
+| 最后同步 | 2026-12-01 |
 | 技术栈指纹 | `uni-app 3.x + Vue 3.4 + uview-plus`（多端：mp-weixin / h5 / app） |
 | 工程定位 | **可复制的管理端基础设施底座**（业务页面按需另建） |
 | 契约真源 | 后端模板 `go_project_template`（README / `internal/route/verification.go` / `internal/conf/err_code.go`） |
@@ -35,8 +35,10 @@
 **uni-app B 端管理小程序模板**：一套代码多端产出（微信小程序 / H5 / App）。
 
 - **保留**：HTTP 请求链（签名 / 重登重放 / 错误归一）、登录态、**权限菜单机制**、页面准入、
-  通用上传、路由、多端适配、存储、弹窗、loading、样式三层体系、`app-*` 通用组件、
+  通用上传、路由、多端适配、存储、弹窗、loading、样式三层体系、
+  **38 个 `app-*` 组件（UI Kit + App Shell，含 `app-hud-page` 页壳；另 3 个模板遗留件）**、
   `composables`、通用 `utils`、`.claude` 工程系统。
+- **组件演示**：`pages-sub/showcase/index.vue`（分包）是全组件可交互示例，新增组件必须补进去。
 - **不包含**：任何业务页面 / 业务接口 / 业务字典 / 业务知识库。
 - **演示内容**：`pages/demo/*`、`api/demo.js`、`config/demo.js` 是**可删的示例**，
   用来验证请求链路、权限菜单、上传与页面骨架。
@@ -82,7 +84,7 @@
                              · toast · platform · guards · pageAccess · pickPage
                              · fieldEditor / regionPicker · uploader · listDirty · appUpdate
                              · location（预留）
-          store/             跨页响应式状态（user / modal / loading）
+          store/             跨页响应式状态（user / modal / loading / toast）
 配置层    config/            环境 · 常量 · 字典 · JS 侧色值 · 接口 URL 登记表
                              · access（★ 页面路径 + 入口/按钮清单 + PAGES 准入表）
                              · demo（演示会话）
@@ -198,12 +200,12 @@ config/theme.js         theme.scss 的 JS 镜像（给 uview 组件 color prop �
     ├── uni.scss       SCSS 注入入口（把 theme.scss 注入每个编译块）
     ├── common/css/    main.css(ColorUI) · base.scss · theme.scss ★ token 唯一真源
     ├── styles/        scaffold.scss（版式块 + 流光玻璃视觉语言）
-    ├── components/    app-* 跨页通用件（easycom 免 import）
+    ├── components/    app-* 跨页通用件（easycom 免 import；UI Kit 30 + App Shell 7 + 模板遗留 3，见 ui-kit.md）
     ├── pages-sub/     分包（当前：common/region-picker + 区划表；按需下载）
     ├── composables/   跨页能力；★ **页面私有**的放 pages/<模块>/composables/
     ├── services/      基础设施。★ 唯一入口：pageAccess（准入判据）· listDirty（返回刷新）
     │                  · pickPage/fieldEditor/regionPicker（跳页取值）· uploader（端差异收口）
-    ├── store/         user / modal / loading（**都是视图**，真相源在 storage 与服务端）
+    ├── store/         user / modal / loading / toast（**都是视图**，真相源在 storage 与服务端）
     ├── config/        ★ access.js = 访问配置唯一真源
     ├── utils/         纯函数（无副作用、不 import 上层）
     ├── api/           接口层（★ 登录 / 绑定不在这里 —— 走 services/session）
@@ -216,9 +218,9 @@ config/theme.js         theme.scss 的 JS 镜像（给 uview 组件 color prop �
 |---|---|
 | `agents/` | 10 个单职责 Agent（Claude Code 子代理，含 frontmatter） |
 | `workflows/` | 4 条 YAML 流程编排（feature / bugfix / refactor / release） |
-| `skills/` | **13 个 `rule-*`**（基础设施用法，按需加载）+ `project-dev`（开发工作流）+ `design-preview`（设计稿） |
+| `skills/` | **13 个 `rule-*`**（基础设施用法，按需加载）+ `project-dev`（开发工作流）+ `design-preview`（设计稿）。源仓的样式 / 结构 skill 已分别合并进 `rule-style-tokens` / `rule-layering`（不另建重复 skill） |
 | `templates/` | 可执行代码模板（page / component / composable / api-domain / service / response-schema / 测试）；WSL + Windows WebStorm 启动脚本在 `scripts/ide/` |
-| `project-meta/` | 业务知识库骨架 + `modules/demo/` 范本 + `versions/` 版本记录 |
+| `project-meta/` | 业务知识库骨架 + `modules/demo/` 范本 + `versions/` 版本记录 + `ui-kit.md`（组件注册表与验收清单） |
 | `checks/` · `prompts/` · `context/` · `examples/` · `tools/` · `scripts/` | 检查清单 / 提示词 / 迭代上下文 / 示例 / 工具说明 / 脚本 |
 
 ### 4.3 真相源分工
@@ -230,6 +232,7 @@ config/theme.js         theme.scss 的 JS 镜像（给 uview 组件 color prop �
 | **接口契约（代码真源）** | `src/config/endpoints.js` + `src/config/dict.js` |
 | ★ **访问配置** | `src/config/access.js`（页面路径 / 入口 / 按钮 / `PAGES`），并与 `src/pages.json` 对齐 |
 | **基础设施用法** | `skills/rule-*/` |
+| **UI Kit / App Shell 组件注册表与验收清单** | `project-meta/ui-kit.md`（新增组件先登记再写） |
 | **工程结构与流程编排** | 本文件 |
 
 ---
@@ -413,3 +416,38 @@ commit message 写一行；若属业务规则，同时更新受影响的 `busine
 
 **版本号**：`MAJOR.MINOR.PATCH` —— 结构破坏性变更升 MAJOR，新增 Agent / Workflow / Rule 升 MINOR，
 文档修订升 PATCH。
+
+---
+
+## 附录 · 自动索引
+
+<!-- AUTO-INDEX:BEGIN —— 本区块由 sync_claude_md.mjs 生成，请勿手改 -->
+
+> 自动生成于 2026-12-01 · 由 `node .claude/scripts/sync_claude_md.mjs --fix` 维护
+> 人工提炼的 Agent 职责表见上方 §5，Workflow 表见 §6 —— 本区块只是清单校验用。
+
+### 自动索引 · Agents
+
+| # | Agent | 工具权限 | description（摘自 frontmatter） |
+|---|---|---|---|
+| 1 | `api_designer` | Read, Grep, Glob, Write, Edit | 接口契约设计 |
+| 2 | `architect` | Read, Grep, Glob | 架构设计 |
+| 3 | `backend_service` | Read, Grep, Glob, Write, Edit | 业务逻辑实现 |
+| 4 | `debugger` | Read, Grep, Glob, Bash, Edit | 问题排查 |
+| 5 | `deploy_agent` | Read, Grep, Glob, Bash, Write | 部署发布 |
+| 6 | `frontend_engineer` | Read, Grep, Glob, Write, Edit | 前端界面实现 |
+| 7 | `repository_agent` | Read, Grep, Glob, Write, Edit | 数据访问层 |
+| 8 | `reviewer` | Read, Grep, Glob, Bash | 代码审查 |
+| 9 | `security_agent` | Read, Grep, Glob | 安全审查 |
+| 10 | `test_agent` | Read, Grep, Glob, Write, Edit | 测试生成 |
+
+### 自动索引 · Workflows
+
+| # | Workflow | 阶段链（★ 末位必须是 reviewer） |
+|---|---|---|
+| 1 | `bugfix.yaml` | debugger → debugger → backend_service | frontend_engineer | repository_agent | api_designer → test_agent → security_agent → reviewer |
+| 2 | `feature.yaml` | architect → api_designer → backend_service → repository_agent → frontend_engineer → test_agent → security_agent → reviewer |
+| 3 | `refactor.yaml` | architect → architect → backend_service | frontend_engineer | repository_agent → test_agent → test_agent → reviewer |
+| 4 | `release.yaml` | test_agent → security_agent → deploy_agent → deploy_agent → reviewer |
+
+<!-- AUTO-INDEX:END -->

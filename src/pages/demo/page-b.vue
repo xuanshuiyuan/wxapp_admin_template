@@ -63,6 +63,7 @@
 
 		<app-loading :mask="true" />
 		<app-modal />
+		<app-toast />
 	</view>
 </template>
 

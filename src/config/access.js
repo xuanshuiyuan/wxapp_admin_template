@@ -64,6 +64,9 @@ export const PAGE_FIELD_EDITOR = '/pages/common/field-editor';
  */
 export const PAGE_REGION_PICKER = '/pages-sub/common/region-picker';
 
+/** 组件演示页：全部 app-* 组件的可交互示例（分包，按需下载） */
+export const PAGE_SHOWCASE = '/pages-sub/showcase/index';
+
 // ---------------------------------------------------------------------------
 // ② 子入口 / 页内操作按钮
 //
@@ -130,6 +133,14 @@ export const HOME_ENTRIES = [
 		desc: '请求链路 / 上传 / 页面骨架'
 	},
 	{
+		type: MODULE_TYPE_DEMO,
+		name: '组件演示',
+		code: PERM_DEMO_MANAGE,
+		icon: 'grid',
+		page: PAGE_SHOWCASE,
+		desc: '全部 app-* 组件的可交互示例'
+	},
+	{
 		type: MODULE_TYPE_DEMO_SUBMENU,
 		name: '示例子菜单',
 		code: PERM_DEMO_SUBMENU,
@@ -186,5 +197,8 @@ export const PAGES = {
 
 	// 工具页：**无门** —— 只回传一个值、不取任何业务数据，语境完全跟随来源页
 	[PAGE_FIELD_EDITOR]: { name: '编辑', login: false },
-	[PAGE_REGION_PICKER]: { name: '选择地区', login: false }
+	[PAGE_REGION_PICKER]: { name: '选择地区', login: false },
+
+	// 组件演示：模板自带的开发参考页，只需登录态（复用演示权限进页）
+	[PAGE_SHOWCASE]: { name: '组件演示', login: true }
 };

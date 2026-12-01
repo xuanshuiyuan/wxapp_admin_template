@@ -65,6 +65,7 @@
 		<!-- 全局渲染方（工具页同样要挂：守卫弹窗/loading 都可能由跳转前的页面触发后滞留到本页） -->
 		<app-loading :mask="true" />
 		<app-modal />
+		<app-toast />
 	</view>
 </template>
 

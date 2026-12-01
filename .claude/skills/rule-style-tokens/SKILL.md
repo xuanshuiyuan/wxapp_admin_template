@@ -12,17 +12,17 @@ description: 当需要写样式、调整颜色/字号/间距/圆角/阴影、新
 > C 端原文列的品牌黄主色（`$color-brand-yellow`）、`$color-nev-plate-*` / `$color-shot-*` / `$color-charge-fast`、
 > C 端原文列的 `.list-item` / `.chip` / `.footer-bar` / `.badge` 等 ——
 > **本工程要么已删除（HUD 整套随「流光玻璃」改版整段删）、要么从未存在**。
-> 照它写样式会得到**一整套无样式的页面**。现清单**全部按 `theme.scss`(116 token) ·
+> 照它写样式会得到**一整套无样式的页面**。现清单**全部按 `theme.scss`(149 token) ·
 > `base.scss` · `scaffold.scss`(680 行) 实测重列**。
 
 ## 三层结构
 
 ```
-src/common/css/theme.scss   ★ 唯一值源：只写 SCSS 变量，禁止写任何 CSS 规则（116 个）
+src/common/css/theme.scss   ★ 唯一值源：只写 SCSS 变量，禁止写任何 CSS 规则（149 个）
 src/common/css/base.scss    页面默认 + 语义文字类 + 原子类 + `page{--up-*}` 给 uview 跟色
 src/common/css/main.css     ColorUI（只用 flex/布局 与 .solid-* 边框原子类）
 src/styles/scaffold.scss    通用版式块 + **流光玻璃（Aurora Glass）**视觉语言（680 行）
-src/config/theme.js         ★ theme.scss 的 JS 镜像（**24 键**）—— 给 uview 组件
+src/config/theme.js         ★ theme.scss 的 JS 镜像（**47 键**）—— 给 uview 组件
                             color prop 这类只能传字符串的场景用
 ```
 
@@ -50,13 +50,14 @@ src/config/theme.js         ★ theme.scss 的 JS 镜像（**24 键**）—— �
 
 | 组 | Token |
 |---|---|
-| **主色（紫）** | `$color-primary`(#6D5BFF) `$color-primary-dark` `$color-primary-light` `$color-primary-soft`(12% 透明，控件底) `$color-primary-ring`(16% 透明，聚焦光圈) |
-| **语义色** | `$color-success` `$color-warning` `$color-danger` `$color-info` `$color-data`(数据/图表) |
-| **语义浅底** | `$color-success-light` `$color-warning-light` `$color-danger-light` |
-| **文字** | `$text-title` `$text-main` `$text-sub` `$text-muted` `$text-disabled` `$text-inverse` `$text-on-primary`(紫底/渐变 CTA 上) `$text-on-aurora`(极光上的白) `$text-on-aurora-2`(极光上的 78% 白) |
-| **背景** | `$bg-page` `$bg-card` `$bg-fill` `$bg-hover` `$bg-mask` |
+| **主色（紫）** | `$color-primary`(#6D5BFF) `$color-primary-dark` `$color-primary-deep` `$color-primary-light` `$color-primary-mid` `$color-secondary` `$color-primary-soft`(12% 透明，控件底) `$color-primary-ring`(16% 透明，聚焦光圈) |
+| **语义色** | `$color-success` `$color-warning` `$color-danger` `$color-info` `$color-data`(数据/图表) `$color-purple` `$color-purple-light` |
+| **语义浅底 / 深字** | `$color-success-light` `$color-warning-light` `$color-danger-light` `$color-info-light` `$color-success-dark` `$color-warning-dark` `$color-danger-dark` `$color-info-dark` `$color-warning-text` `$color-warning-text-soft` |
+| **暖标签** | `$color-tag-warm-bg` `$color-tag-warm-fg` |
+| **文字** | `$text-title` `$text-main` `$text-sub` `$text-muted` `$text-disabled` `$text-inverse` `$text-on-primary`(紫底/渐变 CTA 上) `$text-on-aurora`(极光上的白) `$text-on-aurora-2`(极光上的 78% 白) `$text-on-yellow`(旧名，主色实底白字) |
+| **背景** | `$bg-page` `$bg-card` `$bg-fill` `$bg-fill-weak` `$bg-fill-chip` `$bg-hover` `$bg-mask` `$nav-solid`(导航栏/tabBar/窗口同值) |
 | **极光 / 玻璃** | `$bg-aurora`(两光斑 + 160° 三停渐变) `$bg-aurora-cta`(CTA 渐变) `$glass-bg-fallback`(近实心白，MP 降级档) `$glass-bg`(半透) `$glass-line`(玻璃描边) `$glass-blur` |
-| **描边** | `$border-color` `$divider-color` |
+| **描边** | `$border-color` `$divider-color` `$border-hero` `$line-chip` |
 | **字号（语义档）** | `$fs-micro`(21rpx) `$fs-caption`(23) `$fs-body`(25) `$fs-lead`(27) `$fs-label`(29) `$fs-cta`(33) `$fs-price`(35) `$fs-display`(38) `$fs-hero`(46) |
 | **字号（数值档）** | ⚠️ **全是语义档的别名**（写新代码优先用语义档）：`$fs-xs`→micro `$fs-sm`→caption `$fs-base`→body `$fs-md`→body `$fs-lg`→label `$fs-xl`→cta `$fs-2xl`→display `$fs-3xl`→hero |
 | **字重** | `$fw-regular` `$fw-medium` `$fw-semibold` `$fw-bold` |
@@ -64,14 +65,14 @@ src/config/theme.js         ★ theme.scss 的 JS 镜像（**24 键**）—— �
 | **行高** | `$lh-hero` `$lh-display` `$lh-price` `$lh-cta` `$lh-label` `$lh-lead` `$lh-body` `$lh-caption` `$lh-micro` `$lh-tight` `$lh-base` `$lh-loose` |
 | **间距** | `$sp-0-5`(4rpx) `$sp-1`(8) `$sp-1-5`(12) `$sp-2`(16) `$sp-3`(24) `$sp-4`(32) `$sp-5`(40) `$sp-6`(48) `$sp-7`(56) `$sp-8`(64) `$sp-10`(80) |
 | **页面级间距** | `$page-padding` `$card-padding`（两者都 = `$sp-4`）`$card-gap` `$section-gap` `$chip-gap` |
-| **圆角** | `$rd-panel`(48rpx，大卡/登录卡档) `$rd-card`(40) `$rd-control`(28，按钮/输入框) `$rd-chip`(12) `$rd-pill`(999)；别名 `$rd-sm`→chip `$rd-md`→card `$rd-lg`→panel `$rd-full`→pill |
-| **阴影** | `$shadow-card`(白卡) `$shadow-entry`(列表卡按下抬影) `$shadow-glass`(玻璃卡，带紫彩) `$shadow-float`(浮层) `$shadow-bottom-bar`(固定底栏，向上投) `$shadow-cta`(渐变 CTA 彩影) |
+| **圆角** | `$rd-panel`(48rpx，大卡/登录卡档) `$rd-card`(40) `$rd-control`(28，按钮/输入框) `$rd-chip`(12) `$rd-pill`(999) `$rd-tile`(30，小卡/瓦片) `$rd-tag`(999，标签) `$rd-button`(20，组件按钮/Toast) `$rd-tab`(18，分段 Tab)；别名 `$rd-sm`→chip `$rd-md`→card `$rd-lg`→panel `$rd-full`→pill |
+| **阴影** | `$shadow-card`(白卡) `$shadow-entry`(列表卡按下抬影) `$shadow-glass`(玻璃卡，带紫彩) `$shadow-float`(浮层) `$shadow-bottom-bar`(固定底栏，向上投) `$shadow-cta`(渐变 CTA 彩影) `$shadow-tab`(分段 Tab/选中芯片) |
 | **固定尺寸** | `$size-cta-h`(92rpx) `$size-control-h`(88) `$size-chip-h`(36) `$size-icon-disc`(80，宫格图标圆盘) `$size-icon-button`(84) `$size-avatar`(68) `$size-tabbar-h`(92) |
 | **结构 / 安全区** | `$nav-height` `$bottom-bar-gap` `$safe-bottom` `$safe-top` |
-| **层级** | `$z-nav` `$z-bottom-bar` `$z-popover` |
+| **层级** | `$z-refresher`(90) `$z-nav`(100) `$z-bottom-bar`(200) `$z-popover`(500) `$z-loading`(9000) `$z-editor`(15000) `$z-modal`(20000，高于 uview 弹层族) `$z-toast`(22000) |
 | **动效** | `$ease-standard` `$duration-fast` `$duration-base` |
 
-### JS 镜像（`config/theme.js`，**24 键**）
+### JS 镜像（`config/theme.js`，**47 键**）
 
 uview 的 `color` / `textColor` / `iconColor` / `activeColor` 这类 prop **只收字符串**，
 读不到 SCSS 变量 —— 故有 JS 镜像。**键表与用法见 `rule-ui-components`**。
@@ -127,11 +128,48 @@ uview 的 `color` / `textColor` / `iconColor` / `activeColor` 这类 prop **只�
 > `padding-bottom: $bottom-bar-gap;` 然后 `padding-bottom: calc(#{$bottom-bar-gap} + #{$safe-bottom});`
 > —— 见 `pages/admin-home/index.vue` 的子菜单弹层 `.ahome__sheet`。
 
+## UI Kit 组件样式契约（2026-12 组件库迁入）
+
+`src/components/app-*` 里的 UI Kit 组件都把「可移植配置」收在根节点一组 CSS 变量里：
+
+```scss
+.app-thing {
+  // ---- 可移植配置：换项目只改这一段 ----
+  --app-thing-bg: #{$bg-card};
+  --app-thing-radius: #{$rd-card};
+  --app-thing-gap: #{$sp-2};
+  // ------------------------------------
+}
+```
+
+- 变量默认值取 `theme.scss` token；换肤只改 `theme.scss` + `config/theme.js`，组件自动跟色。
+- **不要**在页面用 scoped 样式去覆盖组件内部节点（MP 端类名跨不进组件）；需要变体就用组件 props / class 变体。
+- 组件样式只改组件文件一处；**禁止**复制到页面。
+
+### 组件自带的真机口径（迁移时验证过，改组件前先读）
+
+- **行间发丝线由页面显式传 `divider` prop**，不用 `.a + .a`：MP 端自定义组件的宿主是真实节点，
+  两个实例的内部根节点不是相邻兄弟，跨实例兄弟选择器在真机上不生效（`app-form-row` / `app-list-row` / `app-result-row`）。
+- **页面里禁止 `#ifdef`**，端差异收 `services/platform`（`app-icon` / `app-tabbar` / `app-hud-page` 已遵守）。
+- **安全距离只用 `$safe-bottom` / `$safe-top`**；固定底栏两行写法（纯 rpx 回退 + `calc(... + $safe-bottom)`）。
+- **表单页壳用 `app-hud-page` 的 `page-scroll`**（页面自身滚动 + 键盘余量）：
+  内部 `scroll-view` 里的输入框在 iOS 上会被键盘顶飞（2026-11-30 真机反馈）。
+- **`u-popup` / `u-datetime-picker` 根节点自带 `flex: 1`**：`scaffold.scss` 已全局 `flex: none !important` 兜住；
+  新页不要再包宿主（细节见 `rule-ui-components`）。
+- **类名 ≥3 字母 + 语义前缀**；写前缀前先 `grep` `common/css/main.css` 的同名原子类（`.fr{float:right}` 事故见下）。
+- 组件里的动画 keyframes 必须**本地定义**（scoped 会改写动画名，引用全局帧对不上）。
+
+组件演示页：`src/pages-sub/showcase/index.vue`（全部 `app-*` 的可交互示例，新增组件要补进这里）。
+
 ## ★ 流光玻璃（Aurora Glass）视觉语言（本工程唯一视觉语言）
 
 > ⚠️ 源工程 C 端的「HUD 座舱」（`.hud-frame` / `.hud-panel` / `.hud-tile` 双层斜切 + 流光描边 + 瓷面）
 > 在本工程**已从 `scaffold.scss` 整体删除**（2026-10-26 用户定，`rules/architecture.md` §7）。
-> **不要**从 C 端同步回来，也不要照着旧文档写 `.hud-*`。
+> **不要**把 `.hud-frame/.hud-panel` 当 **scaffold 版式类**重新加回来。
+>
+> 例外（2026-12-01）：组件库迁入的 **`<app-hud-page>`** 是 App Shell 页壳，
+> 其 `.hud-page / .hud-page__scroll / .hud-page__body` 等类在**组件自己的 scoped 样式里**，
+> 不进入 `scaffold.scss`。页面用 `<app-hud-page>` 标签，不要手写这些类。
 
 **两种页面口径**（2026-10-26 设计稿 `docs/design/c-aurora-glass/` 定稿；稿不进 git）：
 
@@ -247,8 +285,8 @@ grep -n "^\." src/common/css/main.css | head -100   # 写类名前比对
 ⚠️ **但原移植把 C 端的「清单正文」一起带了过来**（HUD 类名、品牌黄主色、`$color-nev-plate-*`、
 `.list-item` / `.chip` / `.footer-bar`…全在本工程不存在），已于 **2026-10-26 冷启动过渡轮整篇校正**：
 清单**逐行从本工程真源重列** ——
-`src/common/css/theme.scss`（116 token）· `src/common/css/base.scss`（原子类前缀分布）·
+`src/common/css/theme.scss`（149 token）· `src/common/css/base.scss`（原子类前缀分布）·
 `src/styles/scaffold.scss`（680 行，版式块 + 流光玻璃段）；
 视觉语言按 `CLAUDE.md` §3.5 与 `rules/architecture.md` §7 的管理端口径重写。
 
-**冲突时以本文件为准**（它按本工程真源提取）。最后同步于 2026-10-26。
+**冲突时以本文件为准**（它按本工程真源提取）。最后同步于 2026-12-01。

@@ -1,4 +1,5 @@
 <!--
+  项目级组件（App Shell）：直传 useList 状态、依赖 uview 空态，不追求跨项目移植。
   列表主体状态区（easycom 自动注册：<app-list-state /> 直接用，无需 import）。
 
   把 useList 的四个互斥状态收敛成一条链，页面里从此不用重复写
@@ -58,6 +59,12 @@
 		<text class="state__retry" @click="$emit('retry')">{{ errorRetryText }}</text>
 	</u-empty>
 
+	<!-- 刷新失败但已有旧列表：保留列表，只在底部给一行重试，不把整页换成错误态 -->
+	<view v-else-if="status === 'refresh-error'" class="state">
+		<text class="state__text">{{ errorText }}</text>
+		<text class="state__retry" @click="$emit('retry')">{{ errorRetryText }}</text>
+	</view>
+
 	<!-- 加载更 / 到底：u-loadmore；关掉横线与粗点，保持原「一行灰字」观感。
 	     ⚠️ 必须带 `.state__more`（见 <style>）：它的根节点自带 flex: 1 -->
 	<u-loadmore
@@ -81,9 +88,10 @@ const props = defineProps({
 	// —— 来自 useList 的五个状态，直传 ——
 	firstLoading: { type: Boolean, default: false },
 	empty: { type: Boolean, default: false }, // isEmpty
-	// 错误消息。useList 给的是字符串，但页面自管的取数逻辑可能直接存原始 ApiError 对象，
-	// 故两种都收，由 errorText 统一归一
+	// 错误消息。useList 给字符串；页面自管取数可能直接存 ApiError 对象，两种都收，由 errorText 归一
 	error: { type: [String, Object], default: '' },
+	// 已有列表数据：刷新失败时保留列表 + 底部重试行，不整页替换成错误态
+	hasItems: { type: Boolean, default: false },
 	loading: { type: Boolean, default: false }, // 分页加载中
 	finished: { type: Boolean, default: false }, // 已到底
 
@@ -103,10 +111,11 @@ const props = defineProps({
 defineEmits(['retry'])
 
 // 状态优先级只在这一处定义：首屏 > 空 > 失败 > 分页加载 > 到底
+// 失败分两档：已有旧列表（hasItems）→ refresh-error，只补一行重试，不把整页换成错误态
 const status = computed(() => {
 	if (props.firstLoading) return props.skeletonType ? 'skeleton' : 'spinner'
 	if (props.empty) return 'empty'
-	if (props.error) return 'error'
+	if (props.error) return props.hasItems ? 'refresh-error' : 'error'
 	if (props.loading) return 'more-loading'
 	if (props.finished) return 'more-finished'
 	return 'none'

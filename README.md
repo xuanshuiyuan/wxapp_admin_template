@@ -81,16 +81,24 @@ src/
     demo.js       演示会话（DEMO_MODE=true 时使用）
     （区划表已随 region-picker 移入 pages-sub，不在 config/）
     theme.js      theme.scss 的 JS 镜像（u-icon color 这类 prop 用）
-  composables/    useList · useModal · usePullRefresh · useServerClock · useAdminHome · usePageGuard
-  components/     app-*（easycom 免 import）：brand / modal / loading / navbar / refresher /
-                  skeleton / list-state / form-row / bottom-bar / uploader
+  composables/    useList · useModal · usePullRefresh · useKeyboardOffset · useServerClock
+                  · useAdminHome · usePageGuard
+  components/     app-*（easycom 免 import，38 件）：
+                  另 3 个模板遗留件见文末 ui-kit.md
+                  UI Kit：icon/chevron/section/button/icon-button/footer-bar/search/input/
+                  form-row/form-picker/slider/switch/option-list/filter-chips/filter-sheet/
+                  entry-grid/result-row/list-row/field-*/chat-composer/seg-tabs/skeleton/
+                  option-sheet/chip-group/field-block/result-head
+                  App Shell：hud-page/navbar/tabbar/modal/toast/loading/refresher/list-state
+                  模板遗留：brand / bottom-bar / uploader（见 .claude/project-meta/ui-kit.md）
   pages/
     admin-home/   工作台（权限菜单 + 冷启动判定态 + 下拉刷新）
     bind/         绑定管理员账号（stub 先例，UI 与流程完整）
     demo/         演示页（请求链路上手 + 上传上手 + 列表骨架 + 跳页取值）
     common/       field-editor（跳页取值工具页）
   pages-sub/      分包：common/region-picker + 区划表（约 160KB，按需下载）
-  store/          user / modal / loading（都是视图，真相源在 storage 与服务端）
+                  · showcase（全部 app-* 组件的可交互示例）
+  store/          user / modal / loading / toast（都是视图，真相源在 storage 与服务端）
   styles/scaffold.scss  版式块 + 流光玻璃视觉语言（极光 / 玻璃卡 / 宫格 / 按钮…）
   common/css/theme.scss ★ 样式 token 唯一值源（换主色只改这里 + config/theme.js）
 ```
