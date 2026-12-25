@@ -150,7 +150,7 @@ onBeforeUnmount(() => {
 	box-sizing: border-box;
 	padding: $card-padding;
 	padding-top: calc($card-padding + 2rpx);
-	border-radius: $rd-card; // 34rpx（R1 薄荷白）
+	border-radius: $rd-card; // 34rpx（大圆角卡，随 token）
 	background-color: $bg-card;
 	box-shadow: $shadow-float; // 浮层阴影
 	animation: am-pop 0.22s cubic-bezier(0.2, 0.9, 0.32, 1.14);
@@ -214,7 +214,7 @@ onBeforeUnmount(() => {
 
 // 操作按钮
 // 按钮间距走「取消键右外边距」而不是 `gap`：本组件是每页都渲染的基础设施件，
-// 而小程序老内核对 flex gap 支持不稳（rule-style-css 黑名单）。单按钮档（--alone）本就无间距，
+// 而小程序老内核对 flex gap 支持不稳（rule-style-tokens 黑名单）。单按钮档（--alone）本就无间距，
 // 故挂在 ghost 上——它出现时后面必有主按钮，两键等宽分配与 gap 版一致
 .app-modal__footer {
 	display: flex;
@@ -228,7 +228,7 @@ onBeforeUnmount(() => {
 .app-modal__btn {
 	flex: 1;
 	height: 76rpx;
-	border-radius: $rd-button; // 20rpx（R1 薄荷白）
+	border-radius: $rd-button; // 20rpx（随 token）
 	display: flex;
 	align-items: center;
 	justify-content: center;

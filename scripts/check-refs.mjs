@@ -93,9 +93,52 @@ for (const file of files) {
 	}
 }
 
+// ---------------------------------------------------------------------------
+// ★ 陈旧值黑名单（自旧 check_system 第 9 项迁入，2026-12-25 评审 P1-3：退役时丢失属闸门倒退）：
+// 文档里出现「旧端口 / 已删文件 / 悬空编号 / 旧 skill 名」即漂移——不会让构建失败，只会误导接手的人。
+// 行级豁免：带「旧名|已删|不存在|历史|迁移」的句子是说明性提及（来源、迁移记录），不是漂移。
+// 排除：versions/（历史档案）、changelog.md / bug_history.md（记录过去，必然提到当时的值）。
+// 附注：旧 check_system 的「空文件禁令」随退役不再检查——versions/.gitkeep 是有意的空占位文件。
+// ---------------------------------------------------------------------------
+const STALE_VALUES = [
+	[/localhost:15200/, '旧端口 15200（本仓开发端口是 15000）'],
+	[/\brule-style-css\b/, '旧 skill 名 rule-style-css（现为 rule-style-tokens）'],
+	[/modules\/login/, '引用已删除的 modules/login'],
+	[/memory\/api_conventions\.md/, '引用已删除的 memory/api_conventions.md'],
+	[/memory\/business_rules\.md/, '引用已删除的 memory/business_rules.md'],
+	[/\bBUG-00[2-7]\b/, '引用了不存在的 BUG-00x 编号（本仓只有 BUG-001/008）'],
+	[/\bK-0[1237]\b/, '引用了不存在的 K-0x 编号'],
+	[/PAGE_LEDGER_/, '引用已删除的 PAGE_LEDGER_* 常量']
+];
+
+function walkExt(dir, exts) {
+	if (!fs.existsSync(dir)) return [];
+	const out = [];
+	for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+		const full = path.join(dir, entry.name);
+		if (entry.isDirectory()) out.push(...walkExt(full, exts));
+		else if (exts.some(e => entry.name.endsWith(e))) out.push(full);
+	}
+	return out;
+}
+
+for (const file of walkExt(path.join(root, '.claude'), ['.md', '.yaml', '.json'])) {
+	const rel = path.relative(root, file);
+	if (rel.includes(path.sep + 'versions' + path.sep)) continue;
+	if (rel.endsWith('changelog.md') || rel.endsWith('bug_history.md')) continue;
+	const text = fs.readFileSync(file, 'utf8');
+	text.split('\n').forEach((line, i) => {
+		for (const [re, msg] of STALE_VALUES) {
+			if (!re.test(line)) continue;
+			if (/旧名|已删|不存在|历史|迁移/.test(line)) continue;
+			errors.push(`${rel}:${i + 1} ${msg}`);
+		}
+	});
+}
+
 if (errors.length) {
-	console.error(`[check-refs] 发现 ${errors.length} 条失效引用：`);
+	console.error(`[check-refs] 发现 ${errors.length} 条失效引用/陈旧值：`);
 	for (const e of errors) console.error(`  - ${e}`);
 	process.exit(1);
 }
-console.log('[check-refs] 文档引用检查通过');
+console.log('[check-refs] 文档引用 + 陈旧值黑名单检查通过');

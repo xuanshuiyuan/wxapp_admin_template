@@ -16,9 +16,10 @@ import { isProd } from './env';
 
 const RAW_USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true';
 
-const APP_ENV = import.meta.env.VITE_APP_ENV || 'development';
+// 守卫专用变量**不做 fallback**：漏写 VITE_APP_ENV 时按未知环境 fail-closed（宁可起不来）
+const APP_ENV = import.meta.env.VITE_APP_ENV || '';
 if (RAW_USE_MOCK && APP_ENV !== 'development') {
-	throw new Error(`VITE_USE_MOCK=true 只允许在 development 环境（当前 ${APP_ENV}）`);
+	throw new Error(`VITE_USE_MOCK=true 只允许在 development 环境（当前 ${APP_ENV || '未设置'}）`);
 }
 
 export const USE_MOCK = RAW_USE_MOCK && !isProd;

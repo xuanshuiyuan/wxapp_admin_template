@@ -33,6 +33,8 @@ function check(file) {
 	const inApi = path.dirname(file) === apiDir;
 	const lines = text.split('\n');
 	lines.forEach((line, i) => {
+		// 注释行豁免（与旧 check_system 口径对齐）：文档性提及「别直接 uni.request」不是违规
+		if (/^\s*(\/\/|\*|\/\*)/.test(line)) return;
 		if (/uni\.(request|uploadFile)\s*\(/.test(line)) {
 			errors.push(`${rel}:${i + 1}: 绕过请求层直接调用 uni.${line.includes('uploadFile') ? 'uploadFile' : 'request'}`);
 		}

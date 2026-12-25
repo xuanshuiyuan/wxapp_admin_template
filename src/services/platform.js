@@ -301,6 +301,8 @@ export function lockLandscape() {
 	// #endif
 }
 
+// ⚠️ 语义是「恢复竖屏锁定」而非真解锁（本模板纯竖屏，离开横屏页要锁回竖屏）。
+// 接手项目若需要真解锁（允许随设备旋转），改调 plus.screen.unlockOrientation()。
 export function unlockOrientation() {
 	// #ifdef APP-PLUS
 	plus.screen.lockOrientation('portrait-primary');

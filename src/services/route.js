@@ -111,7 +111,9 @@ export const route = {
 				return uni.navigateBack({ delta: pages.length - 1 - i, ...options });
 			}
 		}
-		return uni.redirectTo({ url: target, ...options });
+		// 兜底 redirect 用完整 path（含 query）：target 是剥了 query 的比对键，
+		// 拿它跳转会丢筛选参数（栈内比对仍用 target）
+		return uni.redirectTo({ url: normalize(path), ...options });
 	},
 
 	/**

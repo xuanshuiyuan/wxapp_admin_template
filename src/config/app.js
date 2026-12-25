@@ -79,7 +79,8 @@ export function storageKey(name) {
 // ---------------------------------------------------------------------------
 export const DEMO_MODE = import.meta.env.VITE_DEMO_MODE === 'true';
 
-const APP_ENV = import.meta.env.VITE_APP_ENV || 'development';
+// 守卫专用变量**不做 fallback**：漏写 VITE_APP_ENV 时按未知环境 fail-closed（宁可起不来）
+const APP_ENV = import.meta.env.VITE_APP_ENV || '';
 if (DEMO_MODE && APP_ENV !== 'development') {
-	throw new Error(`VITE_DEMO_MODE=true 只允许在 development 环境（当前 ${APP_ENV}）`);
+	throw new Error(`VITE_DEMO_MODE=true 只允许在 development 环境（当前 ${APP_ENV || '未设置'}）`);
 }

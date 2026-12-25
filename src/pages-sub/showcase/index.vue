@@ -839,12 +839,21 @@
 
 <script setup>
 import { computed, ref } from 'vue';
-import { onBackPress, onShareAppMessage } from '@dcloudio/uni-app';
+import { onBackPress, onShareAppMessage, onUnload } from '@dcloudio/uni-app';
 import { alert, confirm } from '@/composables/useModal';
-import { toast, withLoading } from '@/services/toast';
+import { toast, withLoading, resetLoading } from '@/services/toast';
+import { usePageGuard } from '@/composables/usePageGuard';
+import { PAGE_SHOWCASE } from '@/services/route';
 import { getLayout } from '@/services/platform';
 
 const statusBarHeight = getLayout().statusBarHeight;
+
+// 登录门：access.js 声明本页 login:true，必须接线兑现（纯本地演示数据，无首次取数，不传 onReady）
+usePageGuard({ path: PAGE_SHOWCASE });
+
+// loading 卸载兜底（rule-request-chain 口径②，不是可选项）：
+// 演示 action 未 settle 时离开本页，计数漏减会让后续页卡转圈
+onUnload(() => resetLoading());
 
 // ---------------- 分类 ----------------
 

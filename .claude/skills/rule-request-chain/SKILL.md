@@ -87,7 +87,8 @@ try {
 | 情形 | 处理 |
 |---|---|
 | `code === 0` | 成功 |
-| **无 `code` 字段** | **视为成功**（兼容不返回统一包装的接口，如第三方地址） |
+| **缺 `code` / 非数字** | **抛「响应格式异常」**（2026-11-26 定版强校验，不再当成功）；第三方裸响应只能在 api 层显式 `request({ rawResponse:true })` |
+| HTTP 204 | 归一为 `{code:0,msg:'',data:null}`（request.js） |
 | `code` 是字符串 `"0"` | `Number()` 归一后比较 |
 | `code === 40005` | 静默重登 → **重放一次**（`authRetry:false` 防死循环） |
 | 命中守卫码 | 抛 `type='guard'`，**toast 强制 false** |

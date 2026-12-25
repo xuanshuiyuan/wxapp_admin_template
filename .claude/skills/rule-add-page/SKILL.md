@@ -23,7 +23,7 @@ description: 在本工程新增页面、新界面、新业务模块页，或要�
 > ① C 端说「无模板可 `cp`」，**本工程有 `.claude/templates/page/`** —— 已改为指向它；
 > ② 下拉**不是两档而是三档**（本工程实测 `pages/bind` 是 C 端没覆盖的第三种形态，见下）；
 > ③ 剔除 C 端业务引用（已随本次抽离去业务化）；
-> ④ 「现役页现状核对」改为本工程实际的页面（当前 7 页：首页 / 绑定 / 演示页 / 示例页 A / 示例页 B / 字段编辑 / 地区选择）；
+> ④ 「现役页现状核对」改为本工程实际的页面（当前 8 页：首页 / 绑定 / 演示页 / 示例页 A / 示例页 B / 字段编辑 / 地区选择 / 组件演示 showcase，12-01 起）；
 > ⑤ 剔除分包规则中本工程暂不适用的部分（保留为预留说明）。
 
 ## 起点：本工程已有的可抄模板
@@ -348,7 +348,7 @@ async function submit() {
 - **跨页复用的「能力」（不是 UI）** 才抽 `composables/`。
 - **只有「一段渲染逻辑、构不成组件」的**才留在页面 `<template>` 里。
 
-### 分包（⚠️ 本工程尚未启用）
+### 分包（✅ 本工程已启用：`pages-sub/`，showcase + region-picker）
 
 页面变多时用 `pages.json` 的 `subPackages` + `preloadRule`：
 
@@ -362,7 +362,7 @@ async function submit() {
 
 **分包规则**：分包可 import 主包，**主包不能 import 分包**，**分包之间不能互引**。
 首屏页 / 高频页留主包；跨包跳转一律走 `services/route.js` 的路径常量。
-（本工程当前 `pages/` 只有 2 页、**无 `packages/`**，此节为预留。）
+（本工程分包根是 `pages-sub/`：showcase 组件演示 + common/region-picker 区划表；preloadRule 挂在 demo/page-b。此节规则现役生效。）
 
 ## 本文件独有的坑
 
@@ -388,7 +388,7 @@ async function submit() {
 
 本文件与 `templates/page/` 的骨架是**按当前源码签名逐字核对**过的
 （`useList` 返回值 / `usePullRefresh` 返回值 / `app-list-state` props / `u-form` 三坑），
-**但本工程至今只有 5 个页面、且 `useList` 尚无现役消费者**（`src/api/` 是空骨架）。
+**现状（v1.1.0）**：注册 8 页；`useList` 已有现役消费者（demo/list 经 `@/mock` 门面取数，USE_MOCK=false 时走 `api/demo.js` 真实接口）；骨架仍未真机验证。
 
 **结论**：骨架的可信度到「语法与签名正确」这一级，**不等于真机跑通过**。
 首次落地请先真机验一遍再当模板复用（本工程真机行为整体**未验证**，
@@ -436,7 +436,7 @@ C 端原版提炼自其 `docs/ARCHITECTURE.md`（§2 composables、§3.3、§6 �
 ② **下拉由「两档」扩为「三档」** —— 实测 `pages/bind` 是「自绘头部 + 页面级滚动」，
 C 端二分法未覆盖；
 ③ `pages.json` 现状核对改为本工程实际（全 `navigationStyle: custom`、0 处 `enablePullDownRefresh`，
-   当前 7 页：首页 / 绑定 / 演示页 / 示例页 A / 示例页 B / 字段编辑 / 地区选择）；
+   当时 7 页：首页 / 绑定 / 演示页 / 示例页 A / 示例页 B / 字段编辑 / 地区选择；12-01 起 +showcase 共 8 页）；
    ⚠️ 2026-10-26 第二轮：`hud-*` 版式块全量改指 `page-shell*`（管理端已删那套），
    两个骨架补 `enable-flex`，并新增文末「两条新页必踩的坑」（uview 根节点 `flex:1`、跳页输入）；
 ④ 剔除源工程业务引用与分包实例（已随本次抽离完成）；
