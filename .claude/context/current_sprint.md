@@ -5,7 +5,7 @@
 >
 > **更新时机**：迭代开始 / 迭代结束 / 遇到阻塞。**至少每轮改动结束更新一次。**
 
-最后更新：2026-11-26（模板 v1.0.0）
+最后更新：2026-12-25（v1.1.0）
 
 ---
 
@@ -13,34 +13,34 @@
 
 | 项 | 值 |
 |---|---|
-| **迭代目标** | 模板 v1.0.0：从业务工程抽离通用底座（请求链 / 登录态 / 权限菜单 / 上传 / 样式 / 工程系统） |
-| **状态** | 已过三轮独立评审（r1 3.4/5 → r2 有条件通过 → **r3 通过**）；r1 的 5 个阻断 + r2 的 R-1..R-6 + r3 的 N-1/R-6 残留已全部修复（见 `versions/v1.0.0/CHANGELOG.md`）；真机 / 联调未验证 |
-| **涉及模块** | `demo`（范本） |
+| **迭代目标** | v1.1.0：参考 wxapp_c_template 回灌架构/skill 优化与组件移植（5 批全部完成） |
+| **状态** | 代码与文档已提交（3122d6b / 3477b6d / a6e52e5 / 297d101）；每批双端 verify + check 通过；**评审待用户决定**；真机/联调未验证 |
+| **涉及模块** | 基础设施 + `demo`（mock 数据域 + showcase）+ `.claude` 工程系统 |
 
-## 模板验收记录（**未执行就写未执行，不许写通过**）
+## 本版关键定版（2026-12-25 用户拍板）
 
-| 项 | 命令 | 结果 |
-|---|---|---|
-| 依赖安装 | `npm install` | ✅ 通过（up to date） |
-| 微信小程序构建 | `npm run verify:mp-weixin` | ✅ 通过（development 配置） |
-| 微信小程序生产构建 | `npm run build:mp-weixin` | ✅ 通过（产物含 `REPLACE_API_BASE_URL`，替换后方可发布） |
-| H5 构建 | `npm run verify:h5` | ✅ 通过 |
-| 系统自检 | `npm run check`（v1.1.0 起机器闸门全链） | ✅ 全部通过 |
-| 模板审计 | `node .claude/scripts/check_templates.mjs` | ✅ 通过 |
-| 权限菜单（演示模式） | esbuild 打包 `config/access.js` + `config/demo.js` 后 Node 断言 | ✅ 逻辑层通过：可见入口 2 个、隐藏入口不出现、`PAGES` 准入码正确 |
-| 子菜单 0/1/≥2 规则 | 同上（换不同权限子集断言） | ✅ 逻辑层通过（2 子项 → 弹层；1 子项 → 直跳；0 子项 → 入口消失） |
-| 上传（真后端） | 演示页 → 添加文件 | 未执行（需后端 `AdminUploadTypes` 就绪） |
-| 连通性自测 | 演示页 → 调用列表 | 未执行（需 `VITE_SOURCE=1010` / develop 旁路） |
-| 发布闸门 | `npm run check:release` | ❌ 预期失败（占位 + demo 页未剥离），拦截项正确 |
-| 演示旁路防护 | `VITE_DEMO_MODE=true npm run build:mp-weixin` | ✅ 产物启动即 throw |
-| 开发者工具 / 真机 | 微信开发者工具打开首页、真机预览 | 未执行（本机无开发者工具） |
+1. agents/workflows 退役：流程 = project-dev + review-process.md；质量 = `npm run check` 九连机器闸门。
+2. 验证口径：**每批改动必跑双端 verify + check**；`build:*` / 装依赖仍需用户明确要求。
+3. mock 与 DEMO_MODE 共存：DEMO_MODE 管会话/权限，USE_MOCK（`config/mock.js`）管 demo 数据域。
+4. CLAUDE.md ≤12KB / QUICK_START ≤4KB（check:docs 守卫，超限分流不调上限）。
 
-## 下一步（接新项目时）
+## 验证记录
 
-1. 按 `README.md` 第 1 节跑 `init.sh` + 填占位。
-2. 替换 `PERM_DEMO_*` / `config/access.js` / `config/endpoints.js` 为真实业务。
-3. 完成后端 RBAC 登录 / 绑定后确认 `.env.production` 的 `VITE_DEMO_MODE=false`，并做去演示化（README §4.1）。
-4. 清空本文件，按新项目迭代重写。
+| 项 | 结果 |
+|---|---|
+| 双端 verify（每批） | ✅ 4 轮全过 |
+| `npm run check` 九连 | ✅（refs/api/http/docs/components/symbols/access/list/templates） |
+| `check_env`（含 USE_MOCK 拦截） | ✅ |
+| USE_MOCK 生产启动即抛 | 未单独 runtime 验证（与 DEMO_MODE 同款护栏，后者 v1.0.0 已实测） |
+| 真机 / 开发者工具 / 联调 | 未执行（本机无开发者工具） |
+
+## 下一步
+
+1. 评审（review-process.md）：用户决定是否新开评审窗口；范围 `.last-sync(7b7b6ad)..HEAD`
+   （含 12-01 组件迁移两笔未走记录流程的提交）。
+2. 评审收口后写 `.last-sync` = 最终 HEAD。
+3. 真机回归清单见 `versions/v1.1.0/CHANGELOG.md` §二。
+4. 接新项目时：按 README 填占位 → 换权限码/endpoints → 去演示化（含 src/mock/）→ 清空本文件重写。
 
 ## 已知阻塞
 
