@@ -52,7 +52,7 @@ export const LOADING_MIN_VISIBLE_MS = 300;
 const PREFIX = 'wxapp_admin_template_';
 
 // 登录态字段：读写只允许经过 services/storage.js
-export const SESSION_FIELDS = ['source', 'userinfo', 'token', 'openid', 'user_id', 'mobile', 'user_name', 'permission'];
+export const SESSION_FIELDS = ['source', 'userinfo', 'token', 'openid', 'user_id', 'mobile', 'user_name', 'permission', 'expires_at'];
 
 export function storageKey(name) {
 	return `${PREFIX}${name}`;

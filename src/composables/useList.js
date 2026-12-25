@@ -14,6 +14,11 @@
 //
 // 页面需要配套：pages.json 里该页开 "enablePullDownRefresh": true，
 // 并在 scroll-view 之外依赖页面级触底（onReachBottom 已自动注册）。
+// scroll-view 内滚动 + app-refresher 的页面传 pageHooks:false，自行接 loadMore/refresh。
+//
+// ⚠️ `reload` / `refresh` / `loadMore` 都返回 **boolean**（这次到底有没有拉回来）：失败**不外抛**
+// （列表页靠 `error` 渲染错误态），故调用方只能靠它分辨成败。把 `refresh` 直接交给
+// `usePullRefresh` 时这个返回值就是「要不要推进『最后更新』时刻」的依据，见其 `onRefresh` 注释。
 // ---------------------------------------------------------------------------
 
 import { ref, computed } from 'vue';
@@ -44,6 +49,7 @@ export function defaultPick(body) {
  * @param {boolean} [config.toastOnError=false]     失败是否弹 toast（默认只置 error，交给页面重试 UI）
  * @param {boolean} [config.refreshOnReturn=false]  从子页返回本页时，**被标脏**才 reload（见下）
  * @param {string}  [config.dirtyKey='']           刷新标记的 key（通常传本页路径常量）；不传则退化为「每次返回都 reload」
+ * @param {boolean} [config.pageHooks=true]        自动注册页面级触底/下拉钩子；scroll-view 内滚动的页面关掉自行接线
  */
 export function useList(fetcher, config = {}) {
 	const {
@@ -55,7 +61,8 @@ export function useList(fetcher, config = {}) {
 		pick = defaultPick,
 		toastOnError = false,
 		refreshOnReturn = false,
-		dirtyKey = ''
+		dirtyKey = '',
+		pageHooks = true
 	} = config;
 
 	const items = ref([]);
@@ -66,25 +73,28 @@ export function useList(fetcher, config = {}) {
 	const refreshing = ref(false);
 	const error = ref('');
 	const finished = ref(false);
-	// 在飞期间被丢弃的「重新加载」请求：当前请求结束后补拉第一页。
-	// 不加它的话，用户改完筛选立刻点搜索、而上一页还在飞时，这次操作会被静默丢弃，
-	// 列表停留在旧条件的数据上（用户以为搜索没生效）。
-	let pendingReload = false;
 
+	const hasItems = computed(() => items.value.length > 0);
 	const isEmpty = computed(() => !loading.value && !error.value && items.value.length === 0);
 	const firstLoading = computed(() => loading.value && items.value.length === 0);
 
-	async function fetchPage(targetPage) {
-		if (loading.value) {
-			// 只排队「回到第一页」的请求；翻页请求在飞时本来就该被忽略
-			if (targetPage <= 1) pendingReload = true;
-			return;
-		}
+	// latest-wins：筛选条件变化时允许**强制**发起新请求；旧请求回来只丢弃响应，
+	// 且只有最新一次请求能改 loading / body / items，避免旧分类把新分类写回去。
+	// （取代旧版 pendingReload 排队补拉：排队意味着旧条件的数据仍会先渲染一瞬）
+	let requestSeq = 0;
+
+	async function fetchPage(targetPage, { force = false } = {}) {
+		// 普通加载（触底 / 下拉）在飞时仍直接放行：返回 false（没拉回来）。
+		// reload 传 force=true 时则允许覆盖在飞请求（latest-wins）。
+		if (loading.value && !force) return false;
+		const seq = ++requestSeq;
 		loading.value = true;
 		error.value = '';
 		try {
 			const query = { ...params(), [pageNumKey]: targetPage, [pageSizeKey]: pageSize };
 			const response = await fetcher(query, { toast: toastOnError });
+			// 期间又被 reload 覆盖：这次响应作废，不写任何状态
+			if (seq !== requestSeq) return false;
 			body.value = response;
 			const parsed = pick(response);
 			const list = Array.isArray(parsed.list) ? parsed.list : [];
@@ -93,36 +103,45 @@ export function useList(fetcher, config = {}) {
 			page.value = targetPage;
 			// 无 total 时靠「不足一页」判断到底，有 total 时以总数为准
 			finished.value = list.length < pageSize || (parsed.total > 0 && items.value.length >= parsed.total);
+			return true;
 		} catch (e) {
+			// 过期请求的错误也丢弃，避免旧分类的错误覆盖新分类
+			if (seq !== requestSeq) return false;
+			// 错误**不外抛**（列表页靠 error 渲染错误态），故必须靠返回值把成败告诉调用方：
+			// `usePullRefresh` 的「最后更新」时刻据此判定，见本函数头注释
 			error.value = (e && e.message) || '加载失败';
+			return false;
 		} finally {
-			loading.value = false;
-			if (refreshing.value) {
-				refreshing.value = false;
-				uni.stopPullDownRefresh();
-			}
-			// 在飞期间被丢弃的 reload：补一次（只补一次，避免高频点击无限重拉）
-			if (pendingReload) {
-				pendingReload = false;
-				fetchPage(1);
+			// 只有最新的那次请求负责收 loading / refreshing；被覆盖的旧请求不能把新请求的 loading 关掉
+			if (seq === requestSeq) {
+				loading.value = false;
+				if (refreshing.value) {
+					refreshing.value = false;
+					uni.stopPullDownRefresh();
+				}
 			}
 		}
 	}
 
-	/** 回到第一页重新拉（筛选条件变化时调用） */
+	/** 回到第一页重新拉（筛选条件变化时调用）。返回**是否拉回来了**（boolean）。
+	 *  在飞时也强制发起新请求（latest-wins），不静默丢弃筛选变化。 */
 	function reload() {
 		finished.value = false;
-		return fetchPage(1);
+		return fetchPage(1, { force: true });
 	}
 
-	/** 触底加载下一页 */
+	/** 触底加载下一页。返回**是否拉回来了**（boolean）；在飞 / 已到底返回 `false` */
 	function loadMore() {
-		if (loading.value || finished.value) return Promise.resolve();
+		if (loading.value || finished.value) return Promise.resolve(false);
 		return fetchPage(page.value + 1);
 	}
 
-	/** 下拉刷新：不立刻清空列表，避免刷新过程中白屏 */
+	/** 下拉刷新：不立刻清空列表，避免刷新过程中白屏。返回**是否拉回来了**（boolean）—— `usePullRefresh`
+	 *  直接拿它决定要不要推进「最后更新」时刻，故**不要**在这里把 `fetchPage` 的 false 吞掉 */
 	function refresh() {
+		// 在飞时别先置 refreshing：fetchPage 会直接返回 false，refreshing 就永远回不去。
+		// 下拉刷新不强制覆盖在飞请求（reload 才是筛选变化的最新值语义）。
+		if (loading.value) return Promise.resolve(false);
 		refreshing.value = true;
 		finished.value = false;
 		return fetchPage(1);
@@ -135,7 +154,7 @@ export function useList(fetcher, config = {}) {
 		if (immediate) reload();
 	});
 
-	// ★ 管理列表的「返回刷新」口径（2026-11-12 用户定，取代 v1.1.0 的「返回即无条件刷新」）：
+	// ★ 管理列表的「返回刷新」口径（2026-11-12 用户定，取代「返回即无条件刷新」）：
 	//   只有子页**确实改了数据**（表单保存 / 删除 / 启停…成功后 markListDirty）才重取。
 	//   无条件 reload 会让「点进去看一眼再返回」也把列表整体替换
 	//   （setData 重绘 + 底部「没有更多了」翻转），视觉上闪一下。
@@ -151,13 +170,15 @@ export function useList(fetcher, config = {}) {
 		reload();
 	});
 
-	onReachBottom(() => {
-		loadMore();
-	});
+	if (pageHooks) {
+		onReachBottom(() => {
+			loadMore();
+		});
 
-	onPullDownRefresh(() => {
-		refresh();
-	});
+		onPullDownRefresh(() => {
+			refresh();
+		});
+	}
 
 	return {
 		items,
@@ -168,6 +189,7 @@ export function useList(fetcher, config = {}) {
 		refreshing,
 		finished,
 		error,
+		hasItems,
 		isEmpty,
 		firstLoading,
 		reload,

@@ -105,6 +105,22 @@ export function getLayout() {
 	return layout;
 }
 
+/**
+ * 是否 iOS（进程内算一次）。
+ * 为什么需要 OS 维度：iOS 键盘只缩「视觉视口」、不缩「布局视口」，
+ * 贴底输入区 / 锁死视口壳必须由我们自己让位；Android 通常走 resize，
+ * 再叠一层手动让位就会双重上推。
+ * ⚠️ 必须叠加 !isH5：H5 在 iPhone 上 getDeviceInfo().platform 也是 'ios'，
+ * 但浏览器不需要、也不应该走小程序的手动键盘分支。
+ * 只在 services / composables 里消费，页面不写 #ifdef。
+ * @returns {boolean}
+ */
+let iosCache = null;
+export function isIOS() {
+	if (iosCache === null) iosCache = !isH5 && getLayout().platform === 'ios';
+	return iosCache;
+}
+
 // ---------------------------------------------------------------------------
 // 全屏浮层锁滚（app-modal / app-loading 打开时调）：
 // 小程序 / App 端浮层根节点 @touchmove.stop.prevent 已挡住触摸滚动，这里空转；
@@ -273,6 +289,25 @@ export function openAttachment(url) {
 }
 
 // ---------------------------------------------------------------------------
+// 横屏锁定（手写签名这类全屏横屏页）：
+//   · 小程序：方向由页面配置 pageOrientation: "landscape" 承担，运行时无需动作；
+//   · App：必须显式锁定，离开页面再解锁；
+//   · H5：浏览器不允许脚本强制锁方向，这里空转。
+// 锁 / 解锁必须成对调用（页面 onShow / onHide + onUnload 都要兜）。
+// ---------------------------------------------------------------------------
+export function lockLandscape() {
+	// #ifdef APP-PLUS
+	plus.screen.lockOrientation('landscape-primary');
+	// #endif
+}
+
+export function unlockOrientation() {
+	// #ifdef APP-PLUS
+	plus.screen.lockOrientation('portrait-primary');
+	// #endif
+}
+
+// ---------------------------------------------------------------------------
 // 点分版本号比较：按 target 的段数逐段比，缺段补 0，全等视为满足
 // ---------------------------------------------------------------------------
 function versionGte(current, target) {
@@ -300,6 +335,38 @@ export function systemVersionGte(target) {
 	}
 	return versionGte(info.version, target);
 }
+
+// ---------------------------------------------------------------------------
+// 扫码能力分档：
+//   'camera' —— 页内全屏 camera 取景层就地扫：微信小程序，且基础库 ≥ 2.27.1
+//   'system' —— 系统全屏「扫一扫」：App 端，以及微信低版本的降级档
+//   'none'   —— 无扫码能力：H5（没有相机权限模型）
+// 页面只消费「能力」，不区分端。
+// ---------------------------------------------------------------------------
+const MP_SDK_SCAN_BARCODE = '2.27.1';
+
+function resolveScanMode() {
+	if (isH5) return 'none';
+	if (isApp) return 'system';
+	// #ifdef MP-WEIXIN
+	let sdk = '';
+	try {
+		sdk = (wx.getAppBaseInfo ? wx.getAppBaseInfo() : wx.getSystemInfoSync()).SDKVersion || '';
+	} catch (e) {
+		// 取不到版本按支持处理：判 false 反而把主路误降级
+		sdk = MP_SDK_SCAN_BARCODE;
+	}
+	return versionGte(sdk, MP_SDK_SCAN_BARCODE) ? 'camera' : 'system';
+	// #endif
+	return 'system';
+}
+
+/** 扫码方式：'camera' | 'system' | 'none'（进程内算一次） */
+export const SCAN_MODE = resolveScanMode();
+/** 有没有扫码入口（H5 = false） */
+export const canScan = SCAN_MODE !== 'none';
+/** 能不能页内就地扫（true 时页面才挂全屏相机取景层） */
+export const canInlineScan = SCAN_MODE === 'camera';
 
 /**
  * 隐私接口授权预检（微信 2023-09 起 chooseImage 属隐私接口）。
@@ -348,6 +415,19 @@ export function scanCodeSystem() {
 			scanType: ['barCode', 'qrCode'],
 			success: (res) => resolve(String((res && res.result) || '')),
 			fail: () => resolve('')
+		});
+	});
+}
+
+/**
+ * 打开小程序设置页引导用户开相机（authorizeCamera 被拒后的「去设置」引导位）。
+ * @returns {Promise<boolean>} 用户回到页面时 scope.camera 是否已开启
+ */
+export function openCameraSetting() {
+	return new Promise((resolve) => {
+		uni.openSetting({
+			success: (res) => resolve(!!(res.authSetting && res.authSetting['scope.camera'])),
+			fail: () => resolve(false)
 		});
 	});
 }

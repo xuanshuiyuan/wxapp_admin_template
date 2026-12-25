@@ -50,6 +50,11 @@ export function writeSession(resData) {
 	// 恒为数组（无权限时后端不会让登录成功，会回 58004）——这里仍按数组兜底存，
 	// 免得脏数据把 `permission.includes` 打成非数组异常
 	setItem('permission', Array.isArray(data.permission) ? data.permission : []);
+	// 过期时刻（毫秒）：expires_in 是后端签发的 TTL（秒）。当前管理端登录契约**未下发**该字段，
+	// 此时存 0 = 「无过期信息」，isLogin 行为与旧版完全一致；后端将来补发即自动生效。
+	// 存绝对值只为在冷启动/请求前判断「还值不值得带这个 token」，不参与签名
+	const expiresIn = Number(data.expires_in) || 0;
+	setItem('expires_at', expiresIn > 0 ? Date.now() + expiresIn * 1000 : 0);
 }
 
 export function clearSession() {
@@ -83,6 +88,19 @@ export function getPermission() {
 	return Array.isArray(value) ? value : [];
 }
 
+export function getExpiresAt() {
+	return Number(getItem('expires_at', 0)) || 0;
+}
+
+/**
+ * 是否处于可用登录态。
+ * 有 token 且（没有过期信息 或 还没到过期时刻，留 60s 提前量）即为已登录；
+ * 过期不在这里删——真实失效以接口 40005 → session 单飞重登为准，
+ * 本地时间只用来减少一次注定失败的往返。
+ */
 export function isLogin() {
-	return !!getToken();
+	if (!getToken()) return false;
+	const expiresAt = getExpiresAt();
+	if (!expiresAt) return true;
+	return Date.now() < expiresAt - 60 * 1000;
 }

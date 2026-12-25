@@ -89,7 +89,29 @@ export const route = {
 		if (pages && pages.length > 1) {
 			return uni.navigateBack({ delta: 1, ...options });
 		}
-		return uni.relaunch(fallback, options);
+		// ⚠️ uni 没有 `uni.relaunch` 这个 API（小写 l 是笔误，运行时报 undefined is not a function）；
+		// 也不能调本对象的 route.relaunch —— back 的 options 是 navigateBack 口径，直接走 uni 原生
+		return uni.reLaunch({ url: normalize(fallback), ...options });
+	},
+
+	/**
+	 * 回到**栈里已有的**某个页面：栈里有它 → 按 delta 一次弹回去，没有 → 用 redirect 顶替当前页。
+	 * 用于「切换对象 / 重选」这类动作：不能 `to`（会再压一层，返回要连按两次），
+	 * 也不能直接 `back`（层级不确定）。
+	 * @param {string} path 目标页面路径（route 常量）
+	 */
+	backTo(path, options = {}) {
+		const target = normalize(path).split('?')[0];
+		const pages = typeof getCurrentPages === 'function' ? getCurrentPages() : [];
+		for (let i = pages.length - 2; i >= 0; i--) {
+			const page = pages[i] || {};
+			// 小程序取 route，H5 / App 取 path（uview 同口径）；统一成带前导斜杠比较
+			const routePath = `/${page.route || page.path || ''}`.split('?')[0];
+			if (routePath === target) {
+				return uni.navigateBack({ delta: pages.length - 1 - i, ...options });
+			}
+		}
+		return uni.redirectTo({ url: target, ...options });
 	},
 
 	/**

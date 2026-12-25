@@ -123,9 +123,13 @@ export function usePullRefresh(options = {}) {
 		pulling.value = false; // 指尖已离开，进入请求态
 		offset.value = threshold; // 原生刷新区停在阈值高度，指示器跟着贴住，不跳回 0
 		try {
-			if (refreshAction) await refreshAction();
-			// 只有取数结算了才更新「最后刷新」——没拉回来的那次不算刷新过
-			lastRefreshAt.value = Math.floor(Date.now() / 1000);
+			// 取数函数**可以返回 `false` 明确回报「这次没拉回来」**——useList.refresh 失败不外抛
+			// （列表页靠 error 渲染错误态），光靠 try/catch 分辨不出成败。那种情况下**不推进**「最后更新」：
+			// 时间戳的含义是「屏幕上这批数据是什么时候取的」，跟着失败的那次前进＝告诉用户「刚更新过」，
+			// 而屏幕上的其实是旧数据。
+			// 不返回值（undefined，如首页那套 Promise.all）或返回别的值一律视作成功——保持向后兼容。
+			const ok = refreshAction ? await refreshAction() : true;
+			if (ok !== false) lastRefreshAt.value = Math.floor(Date.now() / 1000);
 		} finally {
 			// 必须回收到位：`refreshing` 留在真上，原生转圈就永远收不回去
 			refreshing.value = false;

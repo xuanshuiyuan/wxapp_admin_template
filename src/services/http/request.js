@@ -9,7 +9,7 @@
 import { rootPath } from '@/config/env';
 import { routeVersion } from '@/config/app';
 import { CODE_SUCCESS, CODE_LOGIN_EXPIRED } from '@/config/dict';
-import { getToken } from '@/services/storage';
+import { isLogin } from '@/services/storage';
 import toastS from '@/services/toast';
 import { buildSignHeader } from './sign';
 import { send, TRANSPORT_REQUEST, TRANSPORT_UPLOAD } from './transport';
@@ -105,13 +105,15 @@ async function sendWithPolicy(options) {
 		...rest
 	} = options;
 
-	// 请求前先补会话：静默登录的 token 有时效（7200s），本地 token 为空的场景
-	// （冷启动登录未返回/失败、登出清空）直接打接口只会白吃一次 40005 往返，
+	// 请求前先补会话：静默登录的 token 有时效（7200s），本地会话不可用的场景
+	// （冷启动登录未返回/失败、登出清空、本地已知过期）直接打接口只会白吃一次 40005 往返，
 	// 且占位头可能被后端当非法 token。复用 authHandler（session.login 内部单飞，
 	// 并发请求只真登录一次）；失败不拦请求——公开接口不依赖登录态，
 	// 带上 token 后失效的场景仍由下方 40005 重登重放兜底。
+	// 用 isLogin() 而非 getToken()：storage 的过期感知（expires_at 提前 60s）能省掉
+	// 一次「token 还在但注定 40005」的往返；无过期信息时两者等价。
 	// authRetry:false 即登录/绑定接口自身，必须跳过，否则登录依赖登录造成递归。
-	if (authRetry && authHandler && !getToken()) {
+	if (authRetry && authHandler && !isLogin()) {
 		await authHandler();
 	}
 

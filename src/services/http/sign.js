@@ -13,7 +13,7 @@
 
 import md5 from 'blueimp-md5';
 import { edition, source as DEFAULT_SOURCE } from '@/config/app';
-import { apiKey, sourceOverride, developBypass } from '@/config/env';
+import { apiKey, sourceOverride, developBypass, isProd } from '@/config/env';
 import { getToken, getUserId } from '@/services/storage';
 
 const source = sourceOverride || DEFAULT_SOURCE;
@@ -41,17 +41,20 @@ export function buildSignHeader(options = {}) {
 	const random = randomString();
 	const header = {
 		source,
-		timestamp,
+		// HTTP 头值统一字符串：个别端对数字类型的 header 值处理不一致
+		timestamp: String(timestamp),
 		sign: md5(`Source=${source}&TimeStamp=${timestamp}&Key=${apiKey}&Weight=${random}`).toUpperCase(),
 		random,
 		edition,
 		// 未登录时后端会忽略这两个头；带占位值而不是空串，与原工程契约保持一致
-		token: getToken() || 'token',
-		userid: getUserId() || 'userid'
+		token: String(getToken() || 'token'),
+		userid: String(getUserId() || 'userid')
 	};
 
-	// 开发模式旁路：后端只在 local / develop 接受（生产被 conf.init 硬护栏禁止）
-	if (developBypass) header.develop = developBypass;
+	// 开发模式旁路：后端只在 local / develop 接受（生产被 conf.init 硬护栏禁止）。
+	// 前端再加一道 !isProd：.env.local 是全局覆盖文件，若误设 VITE_DEVELOP_BYPASS，
+	// build:* 也不能把 develop 头带进生产包（双护栏，不赌后端一定关着）
+	if (developBypass && !isProd) header.develop = developBypass;
 
 	if (options.contentType === null) {
 		// 交给小程序/浏览器自行生成 multipart 边界
