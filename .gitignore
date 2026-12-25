@@ -32,3 +32,7 @@ Thumbs.db
 
 # CodeGraph 本机索引（可选工具）
 .codegraph/
+
+# 会话 marker（review-dispatch 运行时重建，不随模板分发；2026-12-25 v1.1.0）
+.claude/project-meta/.code-window
+.claude/project-meta/.review-window

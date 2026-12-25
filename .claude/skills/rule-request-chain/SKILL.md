@@ -177,7 +177,7 @@ try {
 | loading 一直转圈不消失 | `request.js` 的 `loading` 关闭是否还在 `finally` 里；**换页后仍转圈** → 本页漏了 `onUnload(() => resetLoading())` |
 | **遮罩盖在错误的页面上** | ⚠️ **跨页 loading 泄露**（见上 ③）—— tabBar 页的深层子页别用全局 `{ loading: true }` |
 | loading 在两个请求之间闪一下 | 串行请求逐请求传了 `{ loading: true }` → 改用 `withLoading()` 包住整段（见上 ④） |
-| 请求打到了 localhost | 产物环境口径问题，见 `.claude/QUICK_START.md` §6.1 |
+| 请求打到了 localhost | 产物环境口径问题，见 `.claude/QUICK_START.md` 构建表与 projects.md 构建矩阵 |
 
 ## 补充硬约束（2026-11-16 从 `rules/architecture.md` + `rules/security.md` 迁入）
 
@@ -193,7 +193,14 @@ try {
 
 ### 参数与排查
 
-- 数组参数交给 `buildURL` 自动展开成 `key=v1&key=v2` —— ❌ **别自己 `join`**（编码与空值过滤会跟着出错）。
+- **数组字段一律逗号串**（2026-11-26 定版，GET/POST 序列化器已统一）：`role_ids=2,3`，
+  禁止 `key[]=` 与 `key=v1&key=v2` 两种旧写法。业务侧拼 id 串用 `utils/qs.js` 的 `joinIdsParam`；
+  query 对象里的数组交给 `buildURL` 自动转逗号串，❌ 别自己拼 query。
+  （本行旧版曾写「自动展开成 key=v1&key=v2」——那是 11-26 前的口径，已废。）
+- **请求前预检用 `isLogin()`**（v1.1.0）：storage 过期感知（`expires_at` 提前 60s），
+  本地已知过期先补会话，省一次注定 40005 的往返；无过期信息时与「有 token」等价。
+- **develop 旁路双护栏**（v1.1.0）：`sign.js` 只在 `developBypass && !isProd` 时带 develop 头，
+  `.env.local` 误配 `VITE_DEVELOP_BYPASS` 也带不进生产包；后端护栏仍在（仅 local/develop 接受）。
 - 「有人绕过请求链」排查：
   ```bash
   grep -rn "uni\.request\|uni\.uploadFile" src/ | grep -v "services/http/transport.js"   # 应为空

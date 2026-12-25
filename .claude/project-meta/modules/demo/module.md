@@ -27,6 +27,8 @@
 | `src/config/demo.js` | 演示会话（token / admin_info / permission） |
 | `src/config/access.js` | `HOME_ENTRIES` / `DEMO_SUBMENU_ENTRIES` / `PAGES` |
 | `src/api/demo.js` | 连通性自测接口（后端 demo 模块，可选） |
+| `src/mock/`（index.js + demo.js） | demo 数据域演示（v1.1.0）：USE_MOCK 门面换源，页面从 `@/mock` import |
+| `src/config/mock.js` | USE_MOCK 单闸口（VITE_USE_MOCK + development 白名单护栏） |
 | `src/services/uploader.js` | 上传链路（直接走 `curl.upload`；services 不 import api） |
 
 ## 后端路径

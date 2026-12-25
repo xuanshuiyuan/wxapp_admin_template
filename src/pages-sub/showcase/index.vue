@@ -62,6 +62,9 @@
 				more 开启时「有数据 / 未到底 / 未在加载」出一行显式「加载更多（n / total）」，
 				首屏撑不满一屏、触底加载够不着时用；不传 more 则维持触底自动加载；
 				page-scroll 页面滚动模式（表单页：页面自身滚动 + 键盘余量）见登录页 / 新建 demo 页。
+				模板遗留件 app-brand（绑定页/首页启动态品牌区）、app-bottom-bar（旧底栏）、app-uploader
+				（绑定 services/uploader 的业务上传件）不在选型清单，本页不出示例；新代码分别用
+				app-footer-bar / app-field-upload 替代后两者。
 			</text>
 		</view>
 

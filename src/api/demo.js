@@ -27,24 +27,25 @@ import {
 } from '@/config/endpoints';
 
 export const demoApi = {
-	/** demo 登录 stub（返回 { token, user_info } —— 与 B 端会话结构不同，仅自测用） */
-	login(userId = 1) {
-		return curl.post(ENDPOINT_DEMO_LOGIN, { user_id: userId });
+	/** demo 登录 stub（返回 { token, user_info } —— 与 B 端会话结构不同，仅自测用）；
+	 *  登录类接口豁免自动补会话（authRetry:false），防止「登录依赖登录」 */
+	login(userId = 1, options) {
+		return curl.post(ENDPOINT_DEMO_LOGIN, { user_id: userId }, { authRetry: false, ...options });
 	},
 
 	/** 分页列表：`data: { list, total, page, page_size }` */
-	list(params = {}) {
-		return curl.get(ENDPOINT_DEMO_LIST, params);
+	list(params = {}, options) {
+		return curl.get(ENDPOINT_DEMO_LIST, params, options);
 	},
 
 	/** 创建：响应含 `doc_preview_url`（后端同时演示锁 + 操作日志 + 延迟任务） */
-	create(data = {}) {
-		return curl.post(ENDPOINT_DEMO_CREATE, data);
+	create(data = {}, options) {
+		return curl.post(ENDPOINT_DEMO_CREATE, data, options);
 	},
 
 	/** 软删 */
-	remove(id) {
-		return curl.post(ENDPOINT_DEMO_DELETE, { id });
+	remove(id, options) {
+		return curl.post(ENDPOINT_DEMO_DELETE, { id }, options);
 	}
 };
 

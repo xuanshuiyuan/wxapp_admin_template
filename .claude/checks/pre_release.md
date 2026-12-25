@@ -1,7 +1,7 @@
 # checks/pre_release.md — 发布前检查清单
 
 > **用法**：发布前逐条勾。**执行任何构建命令前必须获用户确认。**
-> 完整流程见 `.claude/workflows/release.yaml`。
+> 流程真源：`.claude/project-meta/review-process.md`（发布前验证 + 评审）；发布闸门 `npm run check:release`。
 >
 > ⚠️ **本清单的第 4 节（产物校验）是本项目最不可省的部分** ——
 > 历史上把开发包发到生产就是漏了这一步（见本文件第 4 节的产物校验）。
@@ -14,7 +14,7 @@
 |---|---|---|---|
 | 1.1 | `reviewer` 已给出「无阻断项」结论 | ☐ | 未评审通过不许发布 |
 | 1.2 | `security_agent` 无严重 / 高风险项 | ☐ | |
-| 1.3 | 本次发布内的**真重要变更**已在 commit message 记录（CHANGELOG 已冻结，见 §11.1） | ☐ | 重要变更无记录 = 发布未完成 |
+| 1.3 | 本次发布内的**真重要变更**已在 commit message 记录（记录口径见 CLAUDE.md「变更记录策略」） | ☐ | 重要变更无记录 = 发布未完成 |
 | 1.4 | `.env.production.local` 的 `VITE_API_KEY` 已就位 | ☐ | ⚠️ **换机器 / 他人 clone 必须另行向后端领取**，否则产物签不出合法请求（K-04） |
 | 1.5 | 本次若改了 `config/app.js` 的 `edition` / `source` → **后端已登记新值** | ☐ | ⚠️ 未登记的值会被后端 **fail-closed** 拒（`Im Invalid Request!`），且是**全局**协商头（全局协商头，改前必须与后端确认） |
 | 1.6 | **与后端确认 `VITE_MOCK_LOGIN_CODE` 联调通道在生产无效** | ☐ | ⚠️ 若生效 = 越权风险（`src/config/env.js` 已加启动硬护栏，仍要确认后端也拒绝） |

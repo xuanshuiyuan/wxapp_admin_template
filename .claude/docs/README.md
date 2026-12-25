@@ -1,6 +1,6 @@
 # .claude/docs —— AI 系统工程文档
 
-> 规则正文在 `skills/`，流程图在 `workflows/`；本目录只放**系统自身**的说明。
+> 规则正文在 `skills/`，评审流程在 `project-meta/review-process.md`；本目录只放**系统自身**的说明。
 
 | 主题 | 看哪 |
 |---|---|
@@ -14,4 +14,4 @@
 
 1. **一个事实只有一个真相源**：规则正文在 `skills/rule-*`，业务规则在 `project-meta/modules/`，
    本目录与 `memory/` 只做「为什么」与导航，不复制正文。
-2. **文档引用符号必须真实存在**：新增 / 改名时全局 grep；`check_system.mjs` 会静态校验。
+2. **文档引用符号必须真实存在**：新增 / 改名时全局 grep；`npm run check:refs` / `check:symbols` 会静态校验。

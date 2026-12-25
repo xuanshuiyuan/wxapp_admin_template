@@ -1,124 +1,59 @@
-# QUICK_START — AI 工程系统使用手册（模板版）
+# QUICK_START — 命令速查（≤4KB，check:docs 守卫）
 
-> 面向「今天就要用」的人。读完这一篇即可上手，细节查 `.claude/CLAUDE.md`。
-> 系统版本 `v1.0.0` · 更新 2026-11-26
+> 只放命令与入口；规则正文在 `skills/rule-*`，口径在 `project-meta/`，本文件不展开。
 
----
-
-## 一、30 秒上手
+## 初始化（clone 后第一步）
 
 ```bash
-cd <你的项目目录>
-bash init.sh      # 第一次：改名 / 填 appid / 填域名
-npm install
-claude            # 启动 Claude Code
+bash init.sh        # 改名 / 显示名 / appid / 域名 / 占位替换
+npm install         # Node >= 18
 ```
 
-开场只需说清「做什么」：
+接真后端必做清单见工程根 `README.md`（密钥 / edition / 权限码 / 去演示化）。
 
-```
-新增「订单管理」列表页：分页、下拉刷新、点进详情。走 feature 流程。
-```
+## 开发 / 验证 / 发布
 
-Claude 会自动读取 `.claude/CLAUDE.md`（真相源）→ `.claude/skills/rule-*/`（规则，按需加载）
-→ 按 `.claude/workflows/feature.yaml` 编排各 Agent。
-
----
-
-## 二、如何提问
-
-### 2.1 三种粒度
-
-| 粒度 | 说法 | 走什么 |
+| 命令 | 用途 | 产物 |
 |---|---|---|
-| **简单改动** | 「绑定页副标题改一下」「修 `maskMobile` 长度边界」 | 直接改，不排队、不计划 |
-| **中等改动** | 「给首页加一个筛选栏」 | `frontend_engineer` + 收尾问一次评审 |
-| **完整流程** | 「新增订单管理模块」 | `workflows/feature.yaml` 全链路 |
+| `npm run dev:mp-weixin` | watch 开发（真机只导这个） | `dist/dev/mp-weixin` |
+| `npm run dev:h5` | H5 开发 | localhost:5173 |
+| `npm run verify:mp-weixin && npm run verify:h5` | **每批改动必跑，双端** | `dist/build/<平台>` |
+| `npm run build:mp-weixin` / `build:h5` | 发布（production），**发布前最后跑**；需用户确认 | 同上，后跑覆盖前跑 |
+| `npm run dev:prod:*` | production 环境 watch（签不出合法请求，仅调样式） | `dist/dev/<平台>` |
 
-> **简单改动直接做**是既定规则。只有「新模块 / 新接口 / 新页面设计 / 跨层大改 / 需求模糊」
-> 才需要完整流程。
+## 静态检查（提交前）
 
-### 2.2 开场模板（复制即用）
-
-```
-【任务】<一句话目标>
-【类型】feature | bugfix | refactor | release
-【范围】<涉及模块/页面/接口，不确定就写"待你判断">
-【约束】<后端契约有没有到位、能否改 endpoints.js>
-【验收】<怎么算做完>
+```bash
+npm run check   # refs + api + http + docs + components + symbols + access + list + templates
 ```
 
-❌ 差的开场：「优化一下代码」「看看有没有问题」——**没有验收标准，Agent 会发散**。
-
----
-
-## 三、如何调用 Agents
-
-Agent 定义在 `.claude/agents/*.md`（标准 Claude Code 子代理格式，含 frontmatter）。
-
-| 方式 | 用法 | 适用 |
-|---|---|---|
-| **自然语言** | 「用 architect 评估一下这个模块该怎么分层」 | 日常 |
-| **并行** | 「同时让 security_agent 和 reviewer 看这份改动」 | 独立视角 |
-| **点名链路** | 「按 `workflows/feature.yaml` 走」 | 正式迭代 |
-
-### 3.1 重要口径（模板版）
-
-- **AI 不自动起子代理**：评审由用户在**新窗口**手动触发；收尾时只问一次「是否评审」。
-- **默认不执行测试 / 构建 / 装依赖**：除非用户本轮明确要求。
-- **不确定就问**：字段名 / 错误码 / 接口路径不许猜。
-
----
-
-## 四、新页面怎么建（最短路径）
-
-1. `config/access.js`：加 `PAGE_X` 路径常量 + `HOME_ENTRIES` 入口（或页内清单）+ `PAGES` 准入。
-2. `config/endpoints.js`：登记接口路径；`api/<域>.js` 包方法。
-3. `pages/<模块>/xxx.vue`：照 `.claude/templates/page/` 或 `pages/demo/page-a.vue` 的骨架写。
-4. `pages.json`：登记页面（第一项是启动页）。
-5. `config/dict.js`：新增权限码（如需要）。
-6. 自检：页面无业务逻辑 / 无路径字面量 / 无 `#ifdef`；样式走 token。
-
-> 详细规则：`skills/rule-add-page`、`skills/rule-layering`、`skills/rule-api-registry`。
-
----
-
-## 五、接真后端（RBAC 自建）
-
-后端模板 `go_project_template` 的 admin 分组中间件已保留（签名 + token + 逐路径权限），
-但**不含账号体系**。最小落地：
-
-1. `POST /admin/login/login`：`code` → 校验 → 签发 token；
-   把角色授权路径列表写进登录缓存容器的 `api` 字段（后端 `conf.CacheFieldApi`）。
-2. `POST /admin/login/bind`：手机号 + 密码 + **新** code，响应与登录同构。
-3. 登录响应把 `permission` 数组一起下发（前端显隐判据）。
-4. 前端：确认 `.env.production` 的 `VITE_DEMO_MODE=false`，替换 `PERM_DEMO_*` 与 `config/access.js`。
-
-完整步骤与响应结构见 `README.md` 第 5 节。
-
----
-
-## 六、常见问题
-
-| 现象 | 原因 / 处理 |
+| 单项 | 查什么 |
 |---|---|
-| 所有接口被拒（`40003` / `Im Invalid Request!`） | `edition` 未在后端 `EditionList` 登记 |
-| 所有接口 `40003` | 签名密钥不对：`VITE_API_KEY` 与 `source` 不匹配，或时钟偏差 >300s |
-| 一直回 `40005` 并重登失败 | 登录接口本身失败（看 `services/session.js` 的 `lastLoginCode` 与后端日志） |
-| 首页入口全部隐藏 | 会话里 `permission` 为空（旧会话 / 后端未下发）→ 重新登录 |
-| 上传报 `40001` | 后端 `AdminUploadTypes` 未注册该 `type` |
-| 微信端选图无反应（errno 112） | 公众平台《用户隐私保护指引》未声明「相册 / 摄像头」 |
+| `check:refs` | 文档反引号引用的路径/组件/theme 键真实存在 |
+| `check:api` | api 方法两参 (params\|data, options) 且透传；禁 postJSON；路径走 endpoints |
+| `check:http` | 禁绕过 services/http 裸调 uni.request；JSON 只许 api 层显式 rawResponse |
+| `check:docs` | CLAUDE.md ≤12KB / QUICK_START ≤4KB（超限先分流，不调上限） |
+| `check:components` | app-* 组件登记 ui-kit.md + showcase 示例 |
+| `check:symbols` | 文档提到的常量族/SCSS 变量/类名/函数在 src/ 真实存在 |
+| `check:access` | config/access.js 的 PAGE_* ⟷ pages.json 注册一一对应 |
+| `check:list` | 列表跳子页接脏标记；refreshOnReturn 必带 dirtyKey |
+| `check:env` | build:* 前自动跑：DEMO_MODE / USE_MOCK / 联调旁路 fail-closed |
+| `check:release` | 发布闸门（占位 / 密钥 / demo 页剥离），发布前手动跑 |
 
----
+## 开发工作流入口
 
-## 七、文档地图
-
-| 想知道 | 读哪 |
+| 要做什么 | 入口 |
 |---|---|
-| 全局约束 / 红线 | `.claude/CLAUDE.md` |
-| 快速开始 / 占位清单 / 后端对接 | 工程根 `README.md` |
-| 某类代码怎么写 | `.claude/skills/rule-*/SKILL.md` |
-| 一次完整改动的产物长什么样 | `.claude/examples/feature-walkthrough.md` |
-| 业务模块文档怎么写 | `.claude/project-meta/modules/demo/` |
-| 提交 / 评审 / 发布前检查 | `.claude/checks/` |
-| 设计稿怎么出 | `.claude/skills/design-preview/` |
+| 开发新功能 / 修 bug / 优化 | `project-dev` skill（简单改动直接改，见其 description） |
+| 贴设计稿出预览 | `design-preview` skill |
+| 派发代码/评审任务到新窗口 | 全局 `review-dispatch` skill（/review-dispatch code\|review） |
+| 评审规程 | `.claude/project-meta/review-process.md` + `.claude/agents/reviewer.md` |
+| 初始化/同步知识库、规则转 skill | 全局 `project-skill-manager` skill |
+| 后端联调 | README「与后端模板联调」；后端仓 `go_project_template` |
+
+## 常用口径速记
+
+- 演示会话：`VITE_DEMO_MODE`（development 白名单，生产误开启动即抛）；
+  demo 数据域离线：`VITE_USE_MOCK`（`config/mock.js` 单闸口，只模拟成功信封）
+- 写接口一律 form POST；数组逗号串；响应 `{code,msg,data}`
+- 真机包只来自 `dist/dev`；`VITE_API_KEY` 只在 `.env.*.local`（不进 git）

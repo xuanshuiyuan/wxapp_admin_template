@@ -101,7 +101,8 @@ import { byPermission } from '@/services/pageAccess';
 import { usePageGuard } from '@/composables/usePageGuard';
 import { isApiError } from '@/services/http';
 import { toast } from '@/services/toast';
-import { demoApi } from '@/api';
+// demo 域经 mock 门面取数：VITE_USE_MOCK=true 时离线演示，false 时走真实接口（连通性自测）
+import { demoApi } from '@/mock';
 import { DEMO_PAGE_ACTIONS, PAGE_DEMO } from '@/config/access';
 import { CODE_NO_PERMISSION, UPLOAD_TYPE_DEMO_FILE } from '@/config/dict';
 

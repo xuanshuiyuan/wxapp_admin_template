@@ -25,7 +25,7 @@
 | 微信小程序构建 | `npm run verify:mp-weixin` | ✅ 通过（development 配置） |
 | 微信小程序生产构建 | `npm run build:mp-weixin` | ✅ 通过（产物含 `REPLACE_API_BASE_URL`，替换后方可发布） |
 | H5 构建 | `npm run verify:h5` | ✅ 通过 |
-| 系统自检 | `node .claude/scripts/check_system.mjs` | ✅ 全部通过 |
+| 系统自检 | `npm run check`（v1.1.0 起机器闸门全链） | ✅ 全部通过 |
 | 模板审计 | `node .claude/scripts/check_templates.mjs` | ✅ 通过 |
 | 权限菜单（演示模式） | esbuild 打包 `config/access.js` + `config/demo.js` 后 Node 断言 | ✅ 逻辑层通过：可见入口 2 个、隐藏入口不出现、`PAGES` 准入码正确 |
 | 子菜单 0/1/≥2 规则 | 同上（换不同权限子集断言） | ✅ 逻辑层通过（2 子项 → 弹层；1 子项 → 直跳；0 子项 → 入口消失） |

@@ -19,6 +19,8 @@ description: 当需要新建文件、新增一个能力、或不确定某段代�
   └─ 否 ↓
 是「业务域名词 → HTTP」的映射吗？
   ├─ 是 → src/api/<域>.js（URL 必须先登记 config/endpoints.js）
+  │       演示数据域另走 src/mock/<域>.js（门面换源，USE_MOCK 单闸口在 config/mock.js；
+  │       mock 只模拟成功信封，页面从 @/mock import，信封与真实接口同形）
   └─ 否 ↓
 是「跨页响应式状态」吗？
   ├─ 是 → src/store/<name>.js（★ 真相源仍在 storage 或服务端，store 只是视图）
@@ -160,6 +162,7 @@ pages → composables → api → services → config / utils
 | 通用组件 | `src/components/app-<name>/app-<name>.vue` | 目录名 = 文件名 |
 | 复用逻辑 | `src/composables/use<Name>.js` | camelCase 文件名 |
 | 接口域 | `src/api/<域>.js` | 一个域一个文件 |
+| 演示数据域 | `src/mock/<域>.js` + `src/mock/index.js` 门面 | 与 api 同名同签名；闸口 `config/mock.js` |
 | 服务 | `src/services/<name>.js` | kebab-case |
 | 状态 | `src/store/<name>.js` | kebab-case |
 | 配置 | `src/config/<name>.js` | kebab-case |

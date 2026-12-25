@@ -27,6 +27,7 @@ const env = { ...readEnv(join(ROOT, '.env.production')), ...readEnv(join(ROOT, '
 const errors = [];
 
 if (env.VITE_DEMO_MODE === 'true') errors.push('VITE_DEMO_MODE=true（生产包会启用任意密码登录）');
+if (env.VITE_USE_MOCK === 'true') errors.push('VITE_USE_MOCK=true（生产包会用内存演示数据替代真实接口）');
 if (env.VITE_MOCK_LOGIN_CODE) errors.push('VITE_MOCK_LOGIN_CODE 非空（非微信端联调通道会进生产）');
 if (env.VITE_DEVELOP_BYPASS) errors.push('VITE_DEVELOP_BYPASS 非空（签名旁路只允许 local/develop）');
 

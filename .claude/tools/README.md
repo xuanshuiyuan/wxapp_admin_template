@@ -34,24 +34,20 @@
 
 | 命令 | 作用 | 会改文件吗 |
 |---|---|---|
-| `node .claude/scripts/detect_stack.mjs` | 技术栈指纹识别（输出应与 `CLAUDE.md` §2 一致） | 否 |
-| `node .claude/scripts/detect_stack.mjs --json` | 机器可读（喂给 AI） | 否 |
-| `node .claude/scripts/check_system.mjs` | 系统自检**八件事**：空文件 / Agent 段落 / YAML / **reviewer 是否在最后** / CLAUDE.md 一致性 / rules↔rule-skill 同步（日期） / ★ **符号存在性**（`.claude/` 提到的**六个常量族**（`ENDPOINT_*`/`CODE_*`/`PERM_*`/`FORM_TYPE_*`/`FIELD_GROUP_*`/`MODULE_TYPE_*`）·SCSS 变量必须在 `src/` 真实存在；类名·`name()` 为警告级） / ★ **路由一致性**（`config/access.js` 的 `PAGE_*` ⟶ `src/pages.json` 注册页面**一一对应**，缺失/多余都报错） | 否 |
-| `node .claude/scripts/sync_claude_md.mjs` | 报告 `CLAUDE.md` 与实际文件的漂移 | 否 |
-| `node .claude/scripts/sync_claude_md.mjs --fix` | 更新 `CLAUDE.md` 的自动索引区块 + 刷新同步日期 | **是** |
-| `node .claude/scripts/new_change_entry.mjs` | **已冻结**：CHANGELOG 不再新增条目（见 `CLAUDE.md` §11.1） | 否 |
-| `node .claude/scripts/new_change_entry.mjs --dry-run` | 只打印不写入 | 否 |
-| `node .claude/scripts/new_change_entry.mjs --from-file e.json` | 从 JSON 读（批处理） | **是** |
+| `npm run check` | **机器闸门全链**（v1.1.0 起取代 check_system/sync_claude_md）：refs / api / http / docs / components / symbols / access / list / templates，单项可 `npm run check:<名>` | 否 |
+| `npm run check:env` | 生产构建前环境校验（build:* 自动前置）：演示/联调旁路 fail-closed | 否 |
+| `npm run check:release` | 发布闸门：占位 / 密钥 / demo 页剥离 | 否 |
+| `node .claude/scripts/detect_stack.mjs` | 技术栈指纹识别（输出应与 CLAUDE.md「技术栈与构建」一致）；`--json` 机器可读 | 否 |
+| `node .claude/scripts/new_change_entry.mjs` | **已冻结**：CHANGELOG 不再新增条目（见 CLAUDE.md「变更记录策略」） | 否 |
 
 **脚本的依赖**：**零第三方依赖**（只用 Node 内置模块）。**不装任何包即可运行。**
+check-* 闸门脚本在仓根 `scripts/`（2026-12-25 自 C 仓回灌的小脚本体系）；
+`.claude/scripts/` 只留 env/release/templates/detect_stack/new_change_entry。
 
 **推荐节奏**：
 ```bash
-# 每次改动后
-node .claude/scripts/check_system.mjs      # 若动了 .claude/
-node .claude/scripts/sync_claude_md.mjs    # 若动了 agents/ 或 workflows/
-
-# CHANGELOG 已冻结：不再运行 new_change_entry.mjs（见 CLAUDE.md §11.1）
+# 每批改动完成（2026-12-25 用户定版）
+npm run verify:mp-weixin && npm run verify:h5 && npm run check
 ```
 
 ---
@@ -166,7 +162,7 @@ grep -rn "⚠️ TODO\|TODO" src/
 
 | 规则 | 说明 |
 |---|---|
-| **默认不执行测试 / 构建 / 装依赖** | 除非用户在本轮**明确要求**（`.claude/CLAUDE.md` §9.3） |
+| **默认不执行测试；build:* / 装依赖需用户明确要求** | verify:* 与 check 链每批必跑（2026-12-25 定版，见 CLAUDE.md「技术栈与构建」） |
 | **构建/发布命令执行前必须确认** | 说明「要跑什么、为什么、产物在哪」，获确认后才执行 |
 | 只读诊断命令随时可跑 | 上面 §3 的全部命令都是只读的 |
 | **不替用户上传** | 微信开发者工具 / HBuilderX 的提交动作由用户完成 |

@@ -1,9 +1,12 @@
 # Rule-Skill 清单
 
 由 `project-skill-manager` 的 RULES-TO-SKILLS 流程生成与维护。
-这是 `project-dev` 判断「这次需求要不要引用某个基础设施用法」的**查表依据**。
+这是 `project-dev` 判断「这次需求要不要引用某个基础设施用法」的**查表依据**，
+也是 **rule-skill 触发查表的唯一真源**（2026-12-25 v1.1.0 起 CLAUDE.md 不复述表格，防双写漂移）。
 
 **当前 13 个 rule-skill + 2 个工作流 skill。按需加载，不要每轮全读。**
+⚠️ skill 正文里写「见另一个 skill」**不会自动加载**，需要显式调用。
+各 rule-skill 末尾的「硬性禁令」小节是该主题 MUST / MUST NOT 的**唯一权威**。
 
 ## rule-*（基础设施用法）
 
@@ -35,6 +38,6 @@
 ## 维护约定
 
 - 新增或修改 rule-skill **必须**走 `project-skill-manager` 的 RULES-TO-SKILLS（唯一入口），
-  并同步更新本表与 `.claude/CLAUDE.md` §4.2。
+  并同步更新本表（CLAUDE.md 只留一行指针，不再复述清单）。
 - 一个 skill 只回答一个主题；同一能力出现两次以上就该抽到 skill 或代码里。
 - skill 里引用的符号必须真实存在（新增/改名时全局 grep 一遍）。

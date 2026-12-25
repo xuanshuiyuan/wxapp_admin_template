@@ -86,7 +86,7 @@
 - **禁止先塞占位码。** C 端曾塞 `40011`（未实名）/ `40012`（冻结）两枚**后端文档未定义**的占位值，
   管理端契约里不存在，**已删除** —— 占位码会被后来的人当成真值使用。
 - **禁止臆造错误码。** 新增码必须：① `config/dict.js` 加常量
-  ② 判断是否进全局守卫（进 → `services/guards.js` 登记）③ 同步 `business-logic.md` / `api-*.md`；真重要变更在 commit message 写一行（见 `CLAUDE.md` §11.1）。
+  ② 判断是否进全局守卫（进 → `services/guards.js` 登记）③ 同步 `business-logic.md` / `api-*.md`；真重要变更在 commit message 写一行（见 CLAUDE.md「变更记录策略」）。
 - `registerCodeGuard` 对**空码值直接忽略** —— 把常量改成 `0` 即关闭该守卫。
 
 ---

@@ -136,7 +136,7 @@ import { theme } from '@/config/theme';
 | `<app-field-upload />` | 编辑层/表单上传控件（选择/预览/删除/进度/重试） | `v-model`、`maxCount/accept/maxSize/uploader/disabled/addText`；accept=`image/file/both/media/album-file`（media 走 chooseMedia 三级回落收图+视频，视频出首帧 thumb；album-file 动作面板）；uploader 返回的额外业务字段（object_key 等）保留在文件项上；`@add/@remove/@preview/@retry/@error`；不内置自动上传，uploader 由页面传入 |
 | `<app-option-sheet />` | 单选选项底部抽屉 | `show/title/options/current/emptyText`；`@pick`、`@update:show` |
 | `<app-seg-tabs />` | 分段 Tab | `items`(`[{label,value,count?,icon?}]`)、`v-model`、`variant`(solid/underline/pill/icon/scroll)；count>0 内嵌红圈角标，icon 仅 icon 款，scroll 档整宽出血适合 5+ 页签；`@change` |
-| `<app-avatar />` | 头像（图片/首字回退） | `src/name/fallback/size/fontSize/muted`；图片缺失/失败回退首字（avatarText 按码点取，emoji 不截半） |
+| `<app-avatar />` | 头像（图片/首字回退） | `src` `name` `fallback` `size` `fontSize` `muted`；图片缺失/失败回退首字（avatarText 按码点取，emoji 不截半） |
 | `<app-bottom-sheet />` | 底部弹层壳（u-popup 底座） | `v-model:show`、`title/subtitle/cancelText`；默认插槽=内容，`footer` 插槽传了替代默认取消行；`@close/@cancel` |
 | `<app-progress-bar />` | 细进度条 | `value/max/size`(sm/md/lg)、`tone`(primary/muted)；百分比安全裁剪（0~100） |
 | `<app-count-badge />` | 红圈数字角标 | `count/max`(默认 99，超出 99+)、`overlay`（挂宿主右上角，宿主须 position:relative）、`size`(sm/md)；≤0 不渲染 |

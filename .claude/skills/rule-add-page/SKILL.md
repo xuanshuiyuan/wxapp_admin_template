@@ -15,8 +15,7 @@ description: 在本工程新增页面、新界面、新业务模块页，或要�
 → 必要时 `config/dict.js`（枚举）。
 
 > ⚠️ **中间那两步必须成对做**（2026-10-27 v1.0.1 起）：`config/access.js` 的 `PAGE_*` 与
-> `src/pages.json` 的注册页面由 `node .claude/scripts/check_system.mjs` 的**第 ⑧ 条
-> `checkPageRegistry()` 一一比对** —— 只做一步必然报错
+> `src/pages.json` 的注册页面由 `npm run check:access` **一一比对** —— 只做一步必然报错
 > （声明了没注册 → 页面**跳不过去**；注册了没声明 → 直接报错）。
 
 > 📌 **来源**：源工程同名 skill（已随本次抽离去业务化），
@@ -90,9 +89,9 @@ description: 在本工程新增页面、新界面、新业务模块页，或要�
    ⚠️ **没有** `hud-*` 这一套、也**没有** `.list-item` / `.chip` / `.footer-bar` / `.badge`
    —— 那是 C 端的版式块（HUD 那套管理端换「流光玻璃」时已整体删除），见本节末尾的修正说明
    + `rule-style-tokens` 的实测清单。
-7. **编译验证** —— `npm run verify:mp-weixin`（+ `verify:h5`）。
-   ⚠️ **默认不执行** —— 除非用户本轮明确要求（`.claude/CLAUDE.md` §9.3）。
-   替代：跑 `node .claude/scripts/check_system.mjs`（静态自检，含路由一致性）。
+7. **编译验证** —— `npm run verify:mp-weixin` + `verify:h5` + `npm run check`。
+   ✅ **每批改动完成必跑**（2026-12-25 用户定版）；`build:*`（production）与装依赖仍需用户明确要求。
+   未执行的验证如实写「未执行，待验证」，禁止编造通过。
 
 > ★ **进页与页内显隐的三句话**（配置驱动，详见 `rule-session-guards`）：
 > · **首选一行接线**：`usePageGuard({ path: PAGE_XXX_LIST, onReady: reload })`
@@ -183,7 +182,10 @@ import { yourApi } from '@/api';
 // 与本工程后端真分页契约（page / page_size，data.{list,total}）逐字吻合，不要再传 override。
 // 只有个别接口字段不同时才传 pageNumKey/pageSizeKey 或自定义 pick（见 rule-request-chain）。
 // ⚠️ useList 必须在 setup 顶层调用（内部注册 onLoad/onReachBottom/onPullDownRefresh），
-//    不能放条件分支或 onLoad 回调里。
+//    不能放条件分支或 onLoad 回调里。scroll-view 内滚动的页面传 pageHooks:false 自行接线。
+// ★ v1.1.0 内核：reload 是 latest-wins（强制覆盖在飞请求，旧响应/旧错误一律丢弃，
+//    改筛选不会闪现旧条件数据）；reload/refresh/loadMore 返回 boolean（失败不外抛），
+//    usePullRefresh 以 ok !== false 决定要不要推进「最后更新」时刻。
 const { items, body, total, loading, firstLoading, finished, error, isEmpty, reload, refresh, loadMore } =
 	useList(yourApi.list, {
 		params: () => ({ type_id: filter.value || undefined }),  // undefined 由 http 层丢掉
@@ -439,7 +441,7 @@ C 端二分法未覆盖；
    两个骨架补 `enable-flex`，并新增文末「两条新页必踩的坑」（uview 根节点 `flex:1`、跳页输入）；
 ④ 剔除源工程业务引用与分包实例（已随本次抽离完成）；
 ⑤ **保留** `u-form` 三坑（本工程同样适用，且本工程无表单模板，更需此知识）。
-⚠️ **2026-10-26 冷启动过渡轮**：`pages/login`（**该页已整页删除**，职责由 `pages/bind` 承接）
+⚠️ **2026-10-26 冷启动过渡轮**：pages/login（**该页已整页删除**，职责由 `pages/bind` 承接）
 全部改指 `pages/bind`；除 `hud-*` 外又清掉一批 C 端残留版式块名
 （`.list-item` / `.chip` / `.footer-bar` / `.badge` 在本工程**不存在**）；
 `pages.json` 注册步骤补 `navigationBarTextStyle`（custom 下它仍决定状态栏文字色）。

@@ -167,4 +167,4 @@ grep -rn "uni\.navigateTo\|uni\.switchTab\|uni\.reLaunch" src/pages src/componen
 提炼自 `.claude/rules/architecture.md`（§6 多端适配规则）、
 `.claude/memory/architecture.md`（§7 多端适配、§6 样式体系）、
 `rule-coding-basics`（安全区的两行回退规则）、
-`.claude/agents/frontend_engineer.md`（禁止事项），最后同步于 2026-10-26。
+源工程 frontend_engineer 角色文档（禁止事项；该 agent 已随 v1.1.0 体系退役删除，此为历史出处），最后同步于 2026-10-26。

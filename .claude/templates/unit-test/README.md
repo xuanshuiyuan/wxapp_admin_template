@@ -2,7 +2,7 @@
 
 > ## ⚠️ 默认不允许执行测试
 > 本模板用于**生成**测试代码。**执行测试需用户在本轮明确要求**
-> （见 `.claude/skills/rule-testing/` 第一条、`.claude/CLAUDE.md` §9.3）。
+> （见 `.claude/skills/rule-testing/` 第一条、CLAUDE.md「技术栈与构建」验证口径）。
 
 ## 项目现状（必读）
 

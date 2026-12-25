@@ -208,9 +208,9 @@ const visibleActions = computed(() => byPermission(ACTIONS, permission.value)); 
 ### 4.1 去演示化清单（发布前必须做完）
 
 ```bash
-# 1) 删演示页面与会话/接口
-rm -rf src/pages/demo
-rm -f src/config/demo.js src/api/demo.js
+# 1) 删演示页面与会话/接口（含 v1.1.0 的 mock 数据域）
+rm -rf src/pages/demo src/mock
+rm -f src/config/demo.js src/api/demo.js src/config/mock.js
 
 # 2) pages.json 里删掉三个 demo 页面条目（pages/demo/list、page-a、page-b）
 # 3) config/access.js：删掉 DEMO_* 导入、DEMO_SUBMENU_ENTRIES、DEMO_PAGE_ACTIONS、
@@ -218,7 +218,7 @@ rm -f src/config/demo.js src/api/demo.js
 # 4) services/session.js：删掉 DEMO_SESSION 导入与演示分支（DEMO_MODE 相关）
 # 5) config/dict.js：删掉 PERM_DEMO_*、UPLOAD_TYPE_DEMO_FILE 与 UPLOAD_TYPE_DEFS 里的 demo 项
 # 6) config/endpoints.js：删掉 ENDPOINT_DEMO_*
-# 7) api/index.js：删掉 demo 导出
+# 7) api/index.js：删掉 demo 导出；.env.*：删掉 VITE_USE_MOCK；check_env.mjs：删掉对应拦截行
 # 8) 自检（★ 必须用 build:mp-weixin：verify 是 development 构建，含 localhost，check:release 必然失败）
 npm run build:mp-weixin && npm run check:release
 ```
@@ -379,7 +379,7 @@ npm run check:release -- h5 # H5 同理（读 VITE_HOST_H5；同域部署允许 
 | `skills/rule-*` | 13 个编码规则 skill（按需加载，不要全读） |
 | `skills/project-dev` | 版本化需求记录工作流（多轮商讨 → `project-meta/versions/vN/`） |
 | `skills/design-preview` | 设计稿生成流程（`docs/design/` 本机留存，不进 git） |
-| `agents/` · `workflows/` | 10 个单职责子代理 + 4 条流程编排 |
+| `agents/reviewer.md` | 评审窗口角色口径（v1.1.0 起 agent 团队/workflows 退役，流程由 project-dev + review-process.md 承担，质量靠 `npm run check` 机器闸门） |
 | `project-meta/` | 业务知识库骨架 + demo 模块范本 |
 
 不需要这套系统时**整目录删除**不影响编译；保留它则按 `CLAUDE.md` 的同步契约维护。

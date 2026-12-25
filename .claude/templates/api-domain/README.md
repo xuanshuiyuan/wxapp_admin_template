@@ -11,7 +11,7 @@
 ## 使用步骤（**顺序不可颠倒**）
 
 ```
-1. 拿到后端契约（没契约不动手，见 .claude/agents/api_designer.md）
+1. 拿到后端契约（没契约不动手；契约登记口径见 skills/rule-api-registry）
         ↓
 2. src/config/endpoints.js 追加 ENDPOINT_<域>_<动作>（按文档章节分组，每条带 why 注释）
         ↓
@@ -22,7 +22,7 @@
 5. 若引入新错误码 → src/config/dict.js 加常量；
    判断是否进全局守卫 → 进则在 src/services/guards.js 登记（页面层零改动）
         ↓
-6. 同步 `modules/<m>/business-logic.md` / `api-*.md`；真重要变更在 commit message 写一行（见 `CLAUDE.md` §11.1）
+6. 同步 `modules/<m>/business-logic.md` / `api-*.md`；真重要变更在 commit message 写一行（见 CLAUDE.md「变更记录策略」）
 ```
 
 ## 铁律

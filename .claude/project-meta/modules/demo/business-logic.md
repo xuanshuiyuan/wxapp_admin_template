@@ -48,9 +48,22 @@
 直接把 `config/demo.js` 的会话写进本地存储（结构与真实登录响应完全一致）。
 
 **为什么**：权限菜单是模板的核心资产，必须在没有后端时也能被验证 / 演示。
-切真实模式只改一个常量，机制层零改动。
+切真实模式只改环境变量 `VITE_DEMO_MODE`，机制层零改动。
 
 **边界**：演示会话不下发 `PERM_DEMO_HIDDEN` —— 用来演示「配置里有但永远不显示」。
+
+### mock-data-domain（v1.1.0）
+
+**规则**：`VITE_USE_MOCK=true`（`config/mock.js` 单闸口）时，demo 页经 `src/mock/index.js`
+门面换源取数（`USE_MOCK ? mockDemoApi : realDemoApi`），列表/创建/删除走内存演示数据
+（200ms 假延迟，刷新即重置）；`false` 时走真实接口，行为与旧版完全一致。
+
+**为什么**：无后端也能演示业务 CRUD 链路；与 `demo-mode`（会话/权限快照）**互补不替代**。
+请求链一行不改——mock 是 api 门面换源，不是请求层拦截。
+
+**边界**：只模拟成功信封；错误码 / 全局守卫联调必须切回真实接口。
+不含 login（连通性自测打真实后端才有意义）。护栏：development 白名单，
+生产误开启动即抛 + `check_env` 构建前拦截。
 
 ### demo-request-self-test（v1.0.0）
 

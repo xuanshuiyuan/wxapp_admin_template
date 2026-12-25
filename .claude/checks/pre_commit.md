@@ -103,7 +103,7 @@ grep -rnE "\b(40005|40102|50008|5800[1-6]|60003)\b" src/pages src/components
 | B10 | 是否 catch 后静默吞异常（`return null` / `{}` / 空 catch） | 是 → 阻断 |
 | B11 | 每页是否挂了不带 `show` 的 `<app-loading>` 与一个 `<app-modal>` | 漏 → 静默降级 / 弹窗不弹（真实事故：漏挂全局组件） |
 | B12 | 是否改了 C 端共用目录（`services/` `composables/` `utils/` `components/app-*` `common/css/` `styles/`） | 改了 → 已评估是否需双向下发？ |
-| B13 | 列表页能进子页改数据时，是否接 `refreshOnReturn` + `dirtyKey`，且子页**写成功后** `markListDirty` | 漏标脏 → 返回吃旧快照；无条件 reload → 列表整体替换闪一下（v1.2.2 口径）。结构级部分已由 `check_system.mjs` 第 ⑨ 条拦截，「写成功后」这一步仍需人工看 |
+| B13 | 列表页能进子页改数据时，是否接 `refreshOnReturn` + `dirtyKey`，且子页**写成功后** `markListDirty` | 漏标脏 → 返回吃旧快照；无条件 reload → 列表整体替换闪一下（v1.2.2 口径）。结构级部分已由 `npm run check:list` 拦截，「写成功后」这一步仍需人工看 |
 | B14 | 是否在页面里自己补 loading 延时 / 最短驻留（`setTimeout` 包 `showLoading` 等） | 有 → 阻断：上屏节奏统一在 `services/toast.js`（延迟 200ms / 最短 300ms） |
 
 ---
@@ -145,7 +145,7 @@ node .claude/scripts/check_templates.mjs
 
 ---
 
-## D. 重要变更记录（按 `CLAUDE.md` §11.1，**只记真重要变更**）
+## D. 重要变更记录（按 CLAUDE.md「变更记录策略」）
 
 ### 需人工判断 👁️
 
@@ -167,7 +167,7 @@ node .claude/scripts/check_templates.mjs
 ## E. 一键自查（把命令打包）
 
 ```bash
-node .claude/scripts/check_system.mjs   # 系统自检（空文件 / Agent 段落 / YAML 合法性）
+npm run check   # 机器闸门全链（refs/api/http/docs/components/symbols/access/list/templates）
 ```
 
 然后把这句丢给 Claude Code：

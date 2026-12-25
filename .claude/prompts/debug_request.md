@@ -146,7 +146,7 @@
 
 ## 7. 本项目高频根因速查（可给 debugger 当起手提示）
 
-来自 `.claude/workflows/bugfix.yaml`：
+来自原 bugfix 流程（workflows 已随 v1.1.0 退役，流程由 project-dev 承担）：
 
 | 排名 | 根因类型 | 取证命令 |
 |---|---|---|

@@ -9,3 +9,11 @@
   示例页 B（跳页取值）、演示会话、连通性自测接口。
 - 受影响 block：`permission-menu` / `home-submenu-rule` / `page-admission` /
   `entry-vs-action-code` / `demo-mode` / `demo-request-self-test`（全部新建）。
+
+## v1.1.0（2026-12-25）
+
+- 回灌 C 仓演进：新增 mock 数据域（`VITE_USE_MOCK` 门面换源，demo 页经 `@/mock` 取数，
+  与 DEMO_MODE 互补）；useList 换 latest-wins 内核（返回刷新口径不变）；
+  组件移植批 12 新增 / 5 演进（showcase「移植」分类）。
+- 受影响 block：`mock-data-domain`（新建）、`demo-mode`（措辞修正：常量 → 环境变量）。
+- 详见 [versions/v1.1.0](../../versions/v1.1.0/CHANGELOG.md)。

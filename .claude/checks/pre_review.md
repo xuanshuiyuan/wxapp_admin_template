@@ -13,7 +13,7 @@
 ```bash
 git status --porcelain          # 有没有误改的文件、误提交的产物
 git diff --stat                 # 改动范围是否符合预期（有没有顺手扩大）
-node .claude/scripts/check_system.mjs   # 若改了 .claude/ 系统
+npm run check   # 机器闸门全链（含文档/符号/路由/脏标记）
 ```
 
 **三个必答问题**：
@@ -111,7 +111,7 @@ node .claude/scripts/check_system.mjs   # 若改了 .claude/ 系统
 |---|---|
 | 自己都知道有阻断项 | 先修，别浪费评审 |
 | 契约不确定 / 字段是猜的 | 先问后端（`api_designer`） |
-| 变更记录没做 | 先按 §11.1 记录（D 段） |
+| 变更记录没做 | 先按 CLAUDE.md「变更记录策略」记录（D 段） |
 | 改动范围明显超计划 | 先收窄 |
 | 测试没生成 | 先让 `test_agent` 出用例清单 |
 

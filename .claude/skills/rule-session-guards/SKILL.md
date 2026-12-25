@@ -184,6 +184,27 @@ import '@/services/guards';    // 登记守卫动作（删了守卫码只剩普�
 7. ❌ **手机号不脱敏直接展示**（只保留前 3 后 4，长度 <7 全星号）。
 8. ❌ **给装饰位模块不传 `guard: false`** —— 它有能力弹阻断框。
 
+## 演示模式与生产护栏（2026-12-25 自 CLAUDE.md 下沉）
+
+- `DEMO_MODE`（`config/app.js` 读 `VITE_DEMO_MODE`）：true 时登录/绑定**不请求网络**，
+  写 `config/demo.js` 的演示会话（含 permission，权限菜单/页面准入无后端可跑）；业务接口仍走网络。
+- **白名单护栏**：只有 `VITE_APP_ENV=development` 允许开启；生产误开**启动即抛**
+  （`config/app.js` + `config/env.js` 双护栏），`build:*` 前还有 `check_env.mjs` 构建前拦截。
+- `USE_MOCK`（`config/mock.js`，v1.1.0 回灌）与 DEMO_MODE **互补**：mock 门面换源管 demo
+  数据域 CRUD（`src/mock/`，只模拟成功信封），DEMO_MODE 管会话/权限快照。
+  错误码/守卫联调必须切回真实接口。机制详见 `project-meta/architecture.md` §5。
+
+## 冷启动与首屏（2026-12-25 自 CLAUDE.md 下沉）
+
+- ⚠️ **`App.vue` 的 `onLaunch` 刻意不做登录**：登录失败要跳页，而 onLaunch 阶段首个页面
+  还没创建，跳页在微信端不可靠 → 由首屏页 `onShow` 触发 `requireAdminLogin()`。
+- ★ **冷启动判定态**：微信把 `pages[0]` 钉死成启动页，未绑定者必然先渲染首页。
+  首页按 `booted`（初值 = 同步判据 `sessionReady()`）分两套骨架：会话不完备时渲染
+  「整屏极光 + 只含 app-brand 的玻璃卡 + 页脚」，与绑定页同一视觉基线。
+- **会话过期感知（v1.1.0）**：登录响应带 `expires_in`（秒）时 storage 写 `expires_at`
+  绝对过期时刻，`isLogin()` 提前 60s 判不可用；请求层预检据此省一次注定 40005 的往返。
+  当前后端未下发 → `expires_at=0`，行为与旧版一致。过期不在本地删，真实失效以 40005 单飞重登为准。
+
 ## 隐患排查命令
 
 ```bash
