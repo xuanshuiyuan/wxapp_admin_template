@@ -36,7 +36,7 @@
 
 - **保留**：HTTP 请求链（签名 / 重登重放 / 错误归一）、登录态、**权限菜单机制**、页面准入、
   通用上传、路由、多端适配、存储、弹窗、loading、样式三层体系、
-  **38 个 `app-*` 组件（UI Kit + App Shell，含 `app-hud-page` 页壳；另 3 个模板遗留件）**、
+  **50 个 `app-*` 组件（UI Kit + App Shell，含 `app-hud-page` 页壳；另 3 个模板遗留件，共 53 目录）**、
   `composables`、通用 `utils`、`.claude` 工程系统。
 - **组件演示**：`pages-sub/showcase/index.vue`（分包）是全组件可交互示例，新增组件必须补进去。
 - **不包含**：任何业务页面 / 业务接口 / 业务字典 / 业务知识库。

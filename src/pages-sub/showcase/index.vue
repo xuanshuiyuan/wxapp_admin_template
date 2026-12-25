@@ -575,6 +575,129 @@
 			</view>
 		</view>
 
+		<!-- ---------------- 移植批（2026-12-25 自 C 仓回灌，源头 dxj_trivolt） ---------------- -->
+		<view v-if="showGroup('ported')" class="showcase__section">
+			<app-section title="移植批" aside="2026-12-25 · 12 新增 + 5 演进" />
+			<text class="showcase__note">
+				12 个新 UI Kit + 既有组件演进同步（seg-tabs variant / field-editor scrollable / list-row count / swipe-tabs）。
+				契约 / props / 例外登记见 ui-kit.md 与 rule-ui-components。
+			</text>
+
+			<view class="card showcase__box">
+				<text class="showcase__label">app-avatar：首字 / 英文大写 / 图片 / muted 置灰</text>
+				<view class="showcase__row">
+					<app-avatar name="张三" fallback="会" />
+					<app-avatar name="alice" :size="96" :font-size="32" />
+					<app-avatar src="/static/loading.png" name="图" />
+					<app-avatar name="停" muted />
+				</view>
+			</view>
+
+			<view class="card showcase__box">
+				<text class="showcase__label">app-progress-bar：sm / md / lg × primary / muted（8/13）</text>
+				<app-progress-bar :value="8" :max="13" size="sm" />
+				<app-progress-bar :value="8" :max="13" size="md" class="showcase__mt" />
+				<app-progress-bar :value="8" :max="13" size="lg" tone="muted" class="showcase__mt" />
+			</view>
+
+			<view class="card showcase__box">
+				<text class="showcase__label">app-count-badge：内联 md / overlay sm（>99→99+，≤0 不渲染）</text>
+				<view class="showcase__row">
+					<app-count-badge :count="3" />
+					<app-count-badge :count="128" />
+					<app-count-badge :count="0" />
+					<view class="showcase__badge-host">
+						<app-icon name="bell" />
+						<app-count-badge :count="5" overlay size="sm" />
+					</view>
+				</view>
+			</view>
+
+			<view class="card showcase__box">
+				<text class="showcase__label">app-broom（纯 CSS 扫帚，currentColor 跟色）+ app-footnote（强调后缀）</text>
+				<view class="showcase__row">
+					<app-icon-button size="sm" variant="plain" @tap="toast('全部已读（演示）')"><app-broom /></app-icon-button>
+					<app-footnote text="演示数据仅本地内存，" accent="刷新即重置" />
+				</view>
+			</view>
+
+			<view class="card showcase__box">
+				<text class="showcase__label">app-entity-card：head / default / actions 插槽（多节点自包 flex 行）</text>
+				<app-entity-card :status="{ text: '正常', tone: 'ok' }" tappable @tap="toast('整卡点击')">
+					<template #head>
+						<view class="showcase__row">
+							<app-avatar name="管" :size="60" :font-size="22" />
+							<text class="t-h3">示例管理员</text>
+						</view>
+					</template>
+					<text class="t-desc">角色：超级管理员 · 最近登录 12-25 09:00</text>
+					<template #actions>
+						<view class="showcase__row">
+							<app-button size="sm" variant="soft" @tap="toast('编辑')">编辑</app-button>
+							<app-button size="sm" variant="danger" @tap="toast('停用')">停用</app-button>
+						</view>
+					</template>
+				</app-entity-card>
+			</view>
+
+			<view class="card showcase__box">
+				<text class="showcase__label">app-image-strip：本地预览条（remove / add 只 emit，不选图不上传）</text>
+				<app-image-strip :items="stripItems" :max="3" @remove="onStripRemove" @tap="toast('预览（演示）')" @add="toast('添加（演示，真实页面自己选图）')" />
+			</view>
+
+			<view class="card showcase__box">
+				<text class="showcase__label">app-attachment-list：只读 + 可编辑（演示 uploader 延时成功）</text>
+				<app-attachment-list :items="attachReadonly" />
+				<text class="showcase__label showcase__mt">可编辑（添加附件 / 删除 / 进度 / 重试）</text>
+				<app-attachment-list v-model:items="attachEditable" editable :uploader="demoUploader" />
+			</view>
+
+			<view class="card showcase__box">
+				<text class="showcase__label">app-action-tiles：open 样式收拢（小程序不支持 transition，不 v-if 卸载）</text>
+				<app-action-tiles :items="TILE_ITEMS" :open="tilesOpen" divided @pick="onTilePick" />
+				<app-button size="sm" variant="ghost" class="showcase__mt" @tap="tilesOpen = !tilesOpen">{{ tilesOpen ? '收起面板' : '展开面板' }}</app-button>
+			</view>
+
+			<view class="card showcase__box">
+				<text class="showcase__label">app-seg-tabs variant：underline / pill / icon / scroll + count 角标</text>
+				<app-seg-tabs v-model="segVariantValue" :items="SEG_COUNT_ITEMS" variant="underline" />
+				<app-seg-tabs v-model="segVariantValue" :items="SEG_COUNT_ITEMS" variant="pill" class="showcase__mt" />
+				<app-seg-tabs v-model="segVariantValue" :items="SEG_ICON_ITEMS" variant="icon" class="showcase__mt" />
+				<app-seg-tabs v-model="segVariantValue" :items="SEG_SCROLL_ITEMS" variant="scroll" class="showcase__mt" />
+			</view>
+
+			<view class="card showcase__box">
+				<text class="showcase__label">app-swipe-tabs：左右滑切换（与上方 seg-tabs 共享 v-model；纵向滚动不拦截）</text>
+				<app-swipe-tabs v-model="segVariantValue" :keys="SEG_COUNT_ITEMS.map(i => i.value)">
+					<view class="showcase__swipe-pane">
+						<text class="t-h3">当前页签：{{ segVariantValue }}</text>
+						<text class="t-desc">在此区域左右滑动切换；整页手势（含空白区）用 app-hud-page 的 swipe prop 绑 useSwipeTabs()。</text>
+					</view>
+				</app-swipe-tabs>
+			</view>
+
+			<view class="card showcase__box">
+				<text class="showcase__label">app-list-row count：count>0 渲染角标且优先于 badge</text>
+				<app-list-row title="消息中心" desc="count=128 → 99+" :count="128" arrow @tap="toast('消息中心')" />
+				<app-list-row title="系统通知" desc="count=3" :count="3" arrow divider @tap="toast('系统通知')" />
+			</view>
+
+			<view class="showcase__btns">
+				<view class="showcase__btn-cell">
+					<app-button variant="ghost" size="sm" @tap="sheetDemoVisible = true">bottom-sheet</app-button>
+				</view>
+				<view class="showcase__btn-cell">
+					<app-button variant="ghost" size="sm" @tap="openFilterEditor('text')">filter-editor 文本维</app-button>
+				</view>
+				<view class="showcase__btn-cell">
+					<app-button variant="ghost" size="sm" @tap="openFilterEditor('options')">filter-editor 选项维</app-button>
+				</view>
+				<view class="showcase__btn-cell">
+					<app-button variant="ghost" size="sm" @tap="scrollEditorVisible = true">field-editor scrollable</app-button>
+				</view>
+			</view>
+		</view>
+
 		<!-- ---------------- 浮层示例（fixed 槽：不要放 scroll body） ---------------- -->
 		<template #fixed>
 		<app-field-editor
@@ -658,6 +781,55 @@
 			@update:show="sheetVisible = $event"
 			@pick="onSheetPick"
 		/>
+
+		<!-- 移植批浮层：bottom-sheet / filter-editor / scrollable 编辑层 -->
+		<app-bottom-sheet
+			v-model:show="sheetDemoVisible"
+			title="底部弹层"
+			subtitle="内容与动作都由插槽传入，组件只负责壳"
+			@cancel="toast('取消')"
+		>
+			<text class="t-desc">default 插槽 = 内容区；footer 插槽传了就替代默认取消行。</text>
+			<template #footer>
+				<view class="showcase__row">
+					<app-button variant="soft" block @tap="sheetDemoVisible = false">关闭</app-button>
+					<app-button variant="primary" block @tap="onSheetDemoSave">保存</app-button>
+				</view>
+			</template>
+		</app-bottom-sheet>
+
+		<app-filter-editor
+			v-model:show="filterEditorVisible"
+			v-model="filterEditorDraft"
+			:title="filterEditorKind === 'text' ? '故障码筛选（文本维）' : '故障现象筛选（选项维）'"
+			:kind="filterEditorKind"
+			:options="OPTION_ITEMS"
+			:multiple="filterEditorKind === 'options'"
+			:columns="2"
+			:top-inset="statusBarHeight"
+			placeholder="请输入故障码"
+			@confirm="onFilterEditorConfirm"
+		/>
+
+		<app-field-editor
+			v-model:show="scrollEditorVisible"
+			title="scrollable 可滚控制区"
+			:top-inset="statusBarHeight"
+			scrollable
+			@confirm="scrollEditorVisible = false"
+		>
+			<app-field-text
+				v-model="scrollDraft"
+				multiline
+				:maxlength="500"
+				placeholder="长内容：不足一屏紧跟内容，超高 / 键盘压缩按剩余高度收缩滚动"
+			/>
+			<template #description>
+				<text class="showcase__rule">
+					scrollable 模式：footer 槽并入控制区滚动内容；与 fill 同传 fill 优先。
+				</text>
+			</template>
+		</app-field-editor>
 		</template>
 	</app-hud-page>
 </template>
@@ -678,7 +850,8 @@ const CATEGORIES = [
 	{ label: '表单', value: 'form' },
 	{ label: '筛选', value: 'filter' },
 	{ label: '展示', value: 'display' },
-	{ label: '操作', value: 'action' }
+	{ label: '操作', value: 'action' },
+	{ label: '移植', value: 'ported' }
 ];
 
 const category = ref('all');
@@ -1022,6 +1195,92 @@ async function demoLoading() {
 	toast('加载完成');
 }
 
+// ---------------- 移植批（2026-12-25 自 C 仓回灌，源头 dxj_trivolt） ----------------
+
+// image-strip：本地临时路径演示（真实页面由 uni.chooseImage 产生）；
+// 本仓 static 只有 loading.png，两张演示图共用它（C 仓的 tabbar/home.png 本仓不存在）
+const stripItems = ref([
+	{ key: 'p1', src: '/static/loading.png' },
+	{ key: 'p2', src: '/static/loading.png' }
+]);
+function onStripRemove(key) {
+	stripItems.value = stripItems.value.filter(i => i.key !== key);
+}
+
+// attachment-list：只读项 + 可编辑演示 uploader（延时成功，不真正上传）
+const attachReadonly = [
+	{ name: '维修手册.pdf', size: 2411724, file_ext: 'pdf', url: '' },
+	{ name: '检测记录.docx', size: 88432, file_ext: 'docx', url: '' }
+];
+const attachEditable = ref([]);
+function demoUploader(file, onProgress) {
+	return new Promise(resolve => {
+		let p = 0;
+		const timer = setInterval(() => {
+			p += 25;
+			if (typeof onProgress === 'function') onProgress(Math.min(p, 100));
+			if (p >= 100) {
+				clearInterval(timer);
+				resolve({ name: file.name, size: file.size, url: '' });
+			}
+		}, 200);
+	});
+}
+
+// action-tiles：图标名走 app-icon（uview 图标集）
+const TILE_ITEMS = [
+	{ key: 'photo', label: '照片', icon: 'photo' },
+	{ key: 'code', label: '故障码', icon: 'search' },
+	{ key: 'brand', label: '品牌', icon: 'grid' },
+	{ key: 'symptom', label: '故障现象', icon: 'edit-pen' }
+];
+const tilesOpen = ref(true);
+function onTilePick(item) {
+	toast(`选中：${item.label}（真实页面在这里选图/开编辑层）`);
+}
+
+// seg-tabs variant + swipe-tabs 共享 v-model
+const segVariantValue = ref('a');
+const SEG_COUNT_ITEMS = [
+	{ label: '待处理', value: 'a', count: 3 },
+	{ label: '处理中', value: 'b', count: 128 },
+	{ label: '已完成', value: 'c' }
+];
+const SEG_ICON_ITEMS = [
+	{ label: '首页', value: 'a', icon: 'home' },
+	{ label: '消息', value: 'b', icon: 'bell' },
+	{ label: '我的', value: 'c', icon: 'account' }
+];
+const SEG_SCROLL_ITEMS = [
+	{ label: '全部', value: 'a' },
+	{ label: '待审核', value: 'b' },
+	{ label: '已通过', value: 'c' },
+	{ label: '已驳回', value: 'd' },
+	{ label: '草稿', value: 'e' },
+	{ label: '已下架', value: 'f' }
+];
+
+// bottom-sheet / filter-editor / scrollable 编辑层
+const sheetDemoVisible = ref(false);
+function onSheetDemoSave() {
+	sheetDemoVisible.value = false;
+	toast('保存（演示）');
+}
+const filterEditorVisible = ref(false);
+const filterEditorKind = ref('text');
+const filterEditorDraft = ref('');
+function openFilterEditor(kind) {
+	filterEditorKind.value = kind;
+	filterEditorDraft.value = kind === 'text' ? '' : [];
+	filterEditorVisible.value = true;
+}
+function onFilterEditorConfirm() {
+	const v = filterEditorDraft.value;
+	toast(`筛选确认：${Array.isArray(v) ? (v.join(',') || '空') : (v || '空')}`);
+}
+const scrollEditorVisible = ref(false);
+const scrollDraft = ref('');
+
 onShareAppMessage(() => ({
 	title: '组件演示',
 	path: '/pages-sub/showcase/index'
@@ -1047,6 +1306,34 @@ onShareAppMessage(() => ({
 
 .showcase__box {
 	padding: $sp-3 $sp-4;
+}
+
+/* 移植批：横排展示行（头像 / 角标 / 瓦片按钮等并排 demo） */
+.showcase__row {
+	display: flex;
+	flex-direction: row;
+	flex-wrap: wrap;
+	align-items: center;
+}
+.showcase__row > view,
+.showcase__row > text {
+	margin-right: $sp-3;
+	margin-bottom: $sp-1;
+}
+
+/* count-badge overlay 宿主：必须 position:relative */
+.showcase__badge-host {
+	position: relative;
+	display: inline-flex;
+	padding: $sp-1;
+}
+
+/* swipe-tabs 演示区：给手势一块可滑的可视区域 */
+.showcase__swipe-pane {
+	padding: $sp-4;
+	min-height: 160rpx;
+	background: $bg-page;
+	border-radius: $rd-card;
 }
 
 .showcase__form {

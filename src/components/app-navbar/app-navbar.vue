@@ -122,7 +122,7 @@ function onBack() {
 	left: 0;
 	right: 0;
 	z-index: $z-nav;
-	// 纯色！直接用 $nav-solid（R1 薄荷白 = #FFFFFF），与 pages.json 窗口底色同值：
+	// 纯色！直接用 $nav-solid（白顶栏 = #FFFFFF），与 pages.json 窗口底色同值：
 	// 微信下拉回弹会连 fixed 栏一起平移，露出区是窗口纯色底——栏若带渐变、或与窗口不同值，
 	// 就会色差成「一大块空白」；同值纯色让回弹观感变成「导航栏临时变高」。
 	// ⚠️ 别再手算颜色：始终取 $nav-solid 这一个 token，改主题时三处一起变。

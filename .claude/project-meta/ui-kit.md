@@ -1,8 +1,9 @@
 # UI Kit 组件规范（2026-12 组件库迁移定版）
 
 > 适用范围：`src/components/app-*`。
-> 迁移来源：`dxj_trivolt_wechat_mini_program`。源仓目录实际 **38 个组件**（任务描述写 37，按目录实数为准），
-> 已全部迁入；本模板原有 `app-brand` / `app-bottom-bar` / `app-uploader` 作为遗留业务件保留。
+> 迁移来源：`dxj_trivolt_wechat_mini_program`（12-01 首批 38 个）+ `wxapp_c_template` 12-25 移植批
+> （12 新增 + 5 演进 + hud-page 合并）。当前 **50 个 UI Kit / App Shell + 3 个模板遗留件 = 53 个目录**；
+> 遗留件 `app-brand` / `app-bottom-bar` / `app-uploader` 保留兼容。
 > **UI Kit** 只做视觉与交互原语，可整体搬到另一个 uni-app 项目；
 > **App Shell**（hud-page / navbar / tabbar / modal / toast / loading / refresher / list-state）
 > 只服务本项目的页面壳与全局状态，不要求跨项目移植。
@@ -21,13 +22,19 @@
 
 | 类别 | 判据 | 例子 |
 |---|---|---|
-| **UI Kit** | 只做视觉与交互原语，可整体搬到另一个 uni-app 项目 | `app-icon` `app-chevron` `app-section` `app-button` `app-icon-button` `app-footer-bar` `app-search` `app-input` `app-form-row` `app-form-picker` `app-slider` `app-switch` `app-option-list` `app-filter-chips` `app-filter-sheet` `app-entry-grid` `app-result-row` `app-list-row` `app-field-editor` `app-field-text` `app-field-options` `app-field-datetime` `app-field-upload` `app-chat-composer` `app-seg-tabs` `app-skeleton` `app-option-sheet` `app-chip-group` `app-field-block` `app-result-head` |
+| **UI Kit** | 只做视觉与交互原语，可整体搬到另一个 uni-app 项目 | `app-icon` `app-chevron` `app-section` `app-button` `app-icon-button` `app-footer-bar` `app-search` `app-input` `app-form-row` `app-form-picker` `app-slider` `app-switch` `app-option-list` `app-filter-chips` `app-filter-sheet` `app-filter-editor` `app-entry-grid` `app-result-row` `app-list-row` `app-field-editor` `app-field-text` `app-field-options` `app-field-datetime` `app-field-upload` `app-chat-composer` `app-seg-tabs` `app-swipe-tabs` `app-skeleton` `app-option-sheet` `app-chip-group` `app-field-block` `app-result-head` `app-avatar` `app-bottom-sheet` `app-progress-bar` `app-count-badge` `app-image-strip` `app-attachment-list` `app-action-tiles` `app-footnote` `app-broom` `app-entity-card` |
 | **App Shell** | 依赖本项目的路由 / 登录 / 全局弹层 / 页面壳约定，跨项目无意义 | `app-hud-page` `app-navbar` `app-tabbar` `app-modal` `app-toast` `app-loading` `app-refresher` `app-list-state` |
 | **模板遗留业务件** | 管理端模板既有、不属于通用 UI Kit；保留兼容，不纳入新页面选型 | `app-brand`（绑定页 / 首页启动态品牌区）· `app-bottom-bar`（旧底栏，新代码用 `app-footer-bar`）· `app-uploader`（绑定 `services/uploader` 的业务上传件，新表单用 `app-field-upload`） |
 
 App Shell 只收敛重复代码，不追求可移植；UI Kit 必须满足下面的验收清单。
 
-**例外（已标注，非严格零依赖）**：`app-icon` 是唯一直接依赖 uview `u-icon` 的适配层；`app-option-sheet` 仍依赖 `u-popup`；`app-skeleton` 包装 `u-skeleton`；`app-slider` import `config/theme.js`（原生 slider 色 prop 只收字符串，零依赖拿不到 SCSS token；默认色取 JS 镜像，换肤只改 theme 两处即自动跟色，2026-12-01 登记）。
+**例外（已标注，非严格零依赖）**：`app-icon` 是唯一直接依赖 uview `u-icon` 的适配层；`app-option-sheet` 仍依赖 `u-popup`；`app-bottom-sheet` 同依赖 `u-popup`（2026-12-25 登记）；`app-skeleton` 包装 `u-skeleton`；`app-slider` import `config/theme.js`（原生 slider 色 prop 只收字符串，零依赖拿不到 SCSS token；默认色取 JS 镜像，换肤只改 theme 两处即自动跟色，2026-12-01 登记）；`app-swipe-tabs` import `composables/useSwipeTabs.js`（手势判定零外部依赖的纯 composable，随组件一并移植，2026-12-25 登记）。
+
+> **2026-12-25 自 wxapp_c_template 回灌批（源头 dxj_trivolt；12 新增 + 5 演进 + hud-page 合并）**：
+> - 新增 UI Kit：`app-avatar`（图片/首字头像，muted 置灰；依赖 utils/text.avatarText 纯函数）、`app-bottom-sheet`（底部弹层壳，footer 槽替代默认取消行）、`app-progress-bar`（底槽+渐变+安全百分比裁剪，sm/md/lg × primary/muted）、`app-count-badge`（红圈角标 >99→99+、≤0 不渲染，overlay/sm·md）、`app-image-strip`（本地图片预览条，只展示与 emit，不选图不上传）、`app-attachment-list`（附件列表，editable 时校验+uploader 上传+进度/重试）、`app-action-tiles`（动作瓦片面板，小程序不支持 transition，收起用样式收拢）、`app-footnote`（附注文案+强调后缀）、`app-broom`（纯 CSS 扫帚图标，currentColor 跟色）、`app-entity-card`（头/主体/动作行卡，多节点插槽需页面自包 flex 行容器）、`app-filter-editor`（筛选维度全屏编辑器，text/options 两维，套 field-editor 壳，依赖其 fill prop）、`app-swipe-tabs`（只识别左右滑手势，与 seg-tabs 共享 v-model，不画页签不滑内容）。
+> - 演进同步：`app-field-editor` 增 `fill`（定位壳撑满）/`scrollable`（可滚控制区：不足一屏紧跟内容、超高/键盘压缩按剩余高度收缩+安全区；与 fill 同传 fill 优先）/`confirmDisabled`；`app-seg-tabs` 增 `variant`（solid/underline/pill/icon/scroll）与 items 可选 `count` 角标、`icon`；`app-list-row` 增 `count` prop（count>0 优先于 badge）+ `@click.stop` 防冒泡；`app-field-upload` accept 增 `media`（相机/相册图+视频，chooseMedia 三级回落）/`album-file`（动作面板），视频首帧 thumb，uploader 返回的额外业务字段（object_key 等）保留在文件项上；`app-navbar` 增 `manualBack`（返回只 emit back 交页面处理）、`right`/`title-extra` 插槽与品牌 Logo 图档（`config/app.js` 的 BRAND_LOGO_IMAGE，空/失败回退字标；**返回键宽保留本仓 `$size-icon-button` token，不采纳 C 的硬编码 56rpx**）。
+> - App Shell 配套：`app-hud-page` 增 `swipe` prop（useSwipeTabs 返回值绑根节点，整页含空白区可触发）与 `manualBack` 透传 + `back` 事件；**保留本仓 tabItems 透传 / enable-flex / FAB 让位值（34/192/168rpx），不采纳 C 的 2-tab 无 FAB 口径**。
+> - **刻意不同步**（本仓领先或 B 端特化）：`app-list-state`（本仓多 emptyRetryText 空串守卫 + `.state__more` flex 修复）、`app-form-row`（wrap 旧名兼容）、`app-refresher`（top prop + aurora 白系档）、`app-tabbar`（items 驱动 + AI FAB，C 是硬编码 2-tab）；theme.scss / scaffold.scss 零同步（两套视觉体系）。
 
 ## 2. UI Kit 验收清单
 
@@ -79,6 +86,11 @@ App Shell 只收敛重复代码，不追求可移植；UI Kit 必须满足下面
 | `app-option-sheet` | uview `u-popup` | 例外，文件头已标注；选项卡片已走 `app-option-list` |
 | `app-skeleton` | uview `u-skeleton` | 骨架形状预设包装 |
 | `app-slider` | `config/theme.js` | 例外（2026-12-01 登记）：原生 slider 色 prop 只收字符串，默认色取 theme JS 镜像，不在组件里写死品牌 hex |
+| `app-bottom-sheet` | uview `u-popup` | 例外（2026-12-25 登记）：与 option-sheet 同款弹层底座；scaffold 已统一 `flex:none` |
+| `app-swipe-tabs` | `composables/useSwipeTabs.js` | 例外（2026-12-25 登记）：手势判定纯 composable（零外部依赖），随组件一并移植；整页手势经 app-hud-page 的 swipe prop 绑根节点 |
+| `app-avatar` | `utils/text.js`（avatarText） | utils 纯函数不在 UI Kit 禁令清单；首字按码点取，emoji/生僻字不截半 |
+| `app-filter-editor` | 无外部（复用 field-editor / field-text / field-options） | 内部全是 UI Kit 组件，easycom 组合；依赖 field-editor 的 `fill` prop |
+| `app-image-strip` / `app-action-tiles` | 无外部（图标走 app-icon） | 只展示与 emit，不选图不上传 |
 | `app-list-state` | uview `u-empty` / `u-loadmore` / `u-loading-icon` + `app-chevron` | 状态编排类：可见态委托 uview 渲染，色经 `config/theme.js` 传入；`more` 开启时出显式「加载更多」行 |
 | `app-hud-page` | App Shell 组件（navbar/modal/toast/loading/refresher/tabbar） | 项目级页壳 |
 | `app-modal` / `app-toast` / `app-loading` / `app-list-state` / `app-navbar` / `app-tabbar` / `app-refresher` | `store/` / `services/` / `route` / `platform` | 项目级，不追求移植 |
@@ -90,6 +102,9 @@ App Shell 只收敛重复代码，不追求可移植；UI Kit 必须满足下面
 - `config/app.js` 的 `BRAND_LOGO_TEXT`：`app-navbar` 品牌档 Logo 单字。
 - `config/theme.js` 的旧 UI Kit 兼容键（`primaryDeep` / `secondary` / `bgFillWeak` / `bgFillChip` 等）：组件 `color` 类 prop 的 JS 镜像。
 - `theme.scss` 的兼容 token（`$rd-tile` / `$rd-tag` / `$rd-button` / `$rd-tab` / `$bg-fill-chip` / `$bg-fill-weak` / `$color-*-dark` / `$z-editor` 等）：组件样式引用，值已按管理端紫色体系推导。
+- `composables/useSwipeTabs.js`（2026-12-25 回灌批）：`app-swipe-tabs` 与 `app-hud-page` 的 `swipe` prop 共用的手势判定。
+- `utils/text.js` 的 `avatarText`（2026-12-25 回灌批，**追加**不覆盖）：`app-avatar` 回退首字。
+- `config/app.js` 的 `BRAND_LOGO_IMAGE`（2026-12-25 回灌批）：`app-navbar` 品牌 Logo 图档，空/失败回退 `BRAND_LOGO_TEXT` 字标。
 
 ## 7. 骨架模板
 

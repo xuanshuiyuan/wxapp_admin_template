@@ -1,11 +1,11 @@
 <!--
   app-seg-tabs —— 分段 Tab（UI Kit，可移植）。
 
-  知识库「维修案例 / 培训课程」这类二/多分法切换的统一实现。
-  R1 薄荷白定版：
-  · 选中 = 主绿实底 + 白字 + 轻阴影
+  列表「待处理 / 已完成」这类二/多分法切换的统一实现。
+  选中态口径（随主题 token，本仓 = 极光紫；C 端源仓为薄荷绿，视觉自动跟色）：
+  · 选中 = 主色深档实底 + 白字 + 轻阴影
   · 未选中 = 白底 + 次要文字 + 浅描边
-  ⚠️ 不要改成「白底绿字」——已与用户确认以 R1 原型 .lib-tabs .lt.on 为准。
+  ⚠️ 不要改成「白底主色字」——实底选中态是源仓与用户确认过的定版口径。
 
   ⚠️ 样式在组件内用 scoped 声明：uni-app 默认给组件开 addGlobalClass，但为保证组件自带样式、
      不依赖 vendor 默认值，仍以 scoped 为准；scaffold 的 .seg-tabs 已在 T22 删除。
@@ -14,7 +14,7 @@
     items       [{ label, value, count?, icon? }]，2~4 项；count>0 时在标签后内嵌红圈角标；
                 icon 仅 icon 款使用（取值同 app-icon）
     modelValue  当前值
-    variant     solid（默认，选中深绿实底）| underline（下划线页签）
+    variant     solid（默认，选中主色深档实底）| underline（下划线页签）
                 | pill（灰底槽 + 白色选中块）| icon（图标在上文字在下）
                 | scroll（横滑档：宽度随内容，适合 5+ 状态页签；整宽出血）
   events：
@@ -88,7 +88,7 @@ const props = defineProps({
 	// [{ label, value, count?, icon? }]，2~4 项
 	items: { type: Array, default: () => [] },
 	modelValue: { type: [String, Number], default: '' },
-	// solid：选中深绿实底白字；underline：透明底 + 主色文字 + 底部短指示条；
+	// solid：选中主色深档实底白字；underline：透明底 + 主色文字 + 底部短指示条；
 	// pill：灰底槽 + 白色选中块；icon：图标在上、文字在下（item.icon）
 	variant: { type: String, default: 'solid' }
 })
@@ -174,7 +174,7 @@ function onPick(value) {
 	color: var(--seg-tabs-on-color);
 	font-weight: $fw-semibold;
 	box-shadow: $shadow-tab;
-	/* 选中深绿底上，角标白描边改成同底色（设计稿 .seg-tabs__item--on .seg-tabs__count） */
+	/* 选中主色深档底上，角标白描边改成同底色（设计稿 .seg-tabs__item--on .seg-tabs__count） */
 	--app-count-badge-ring: #{$color-primary-dark};
 }
 
@@ -256,7 +256,7 @@ function onPick(value) {
 	border-color: transparent;
 	color: var(--seg-tabs-on-underline-color);
 	box-shadow: none;
-	/* 白底宿主：角标描边回落默认白，不沿用实底款的深绿 */
+	/* 白底宿主：角标描边回落默认白，不沿用实底款的主色深档 */
 	--app-count-badge-ring: #{$bg-card};
 }
 
@@ -313,7 +313,7 @@ function onPick(value) {
 	background-color: transparent;
 	color: var(--seg-tabs-on-color);
 	box-shadow: none;
-	/* 深绿滑块上，角标描边改成同底色 */
+	/* 主色深档滑块上，角标描边改成同底色 */
 	--app-count-badge-ring: #{$color-primary-dark};
 }
 
