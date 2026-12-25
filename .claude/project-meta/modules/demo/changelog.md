@@ -16,4 +16,4 @@
   与 DEMO_MODE 互补）；useList 换 latest-wins 内核（返回刷新口径不变）；
   组件移植批 12 新增 / 5 演进（showcase「移植」分类）。
 - 受影响 block：`mock-data-domain`（新建）、`demo-mode`（措辞修正：常量 → 环境变量）。
-- 详见 [versions/v1.1.0](../../versions/v1.1.0/CHANGELOG.md)。
+- 版本档案已随「干净分发起点」清档（2026-12-25）；明细见 git 历史（commit 3122d6b..d60119a）。
