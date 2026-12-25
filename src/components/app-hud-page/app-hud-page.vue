@@ -33,6 +33,9 @@
                   开启后内部自动挂 useKeyboardOffset({ mode:'shrink' })，页面不用再传 rootStyle；
                   同时给 composer 注入收起 tabbar 让位的 CSS 变量（--app-chat-composer-bottom-gap）。
     loadingMask   全局 loading 是否压暗底层（默认 false；表单提交页传 true）
+    swipe         左右滑动切页签手势对象（useSwipeTabs() 返回值）：绑根节点，
+                  导航栏以下整页（含内容不足时的空白区）都能触发；未传全部 no-op
+    manualBack    透传 app-navbar：为 true 时返回键不 route.back，改 emit('back') 交页面处理
 
   slots：
     default       滚动 body
@@ -40,6 +43,7 @@
 
   events：
     scrolltolower  透传 scroll-view 触底（cases 分页）
+    back           manualBack=true 时顶栏返回键触发
 
   用法：
     <app-hud-page title="首页" brand subtitle="…" current="home" :pull="pull">
@@ -51,6 +55,9 @@
     class="hud-page"
     :class="[pageClass, { 'hud-page--kbd': keyboardOpen, 'hud-page--page-scroll': pageScroll }]"
     :style="mergedRootStyle"
+    @touchstart="onSwipe('onTouchStart', $event)"
+    @touchend="onSwipe('onTouchEnd', $event)"
+    @touchcancel="onSwipe('onTouchCancel', $event)"
   >
     <app-navbar
       :title="title"
@@ -58,6 +65,8 @@
       :subtitle="subtitle"
       :show-back="showBack"
       :back-fallback="backFallback"
+      :manual-back="manualBack"
+      @back="onNavbarBack"
     />
     <app-modal />
     <app-toast />
@@ -160,10 +169,27 @@ const props = defineProps({
   keyboardAvoid: { type: Boolean, default: false },
 
   // 全局 loading 是否压暗底层（表单提交这类「停下等你」场景传 true）
-  loadingMask: { type: Boolean, default: false }
+  loadingMask: { type: Boolean, default: false },
+
+  // 左右滑动切页签：useSwipeTabs() 的返回值 { onTouchStart, onTouchEnd, onTouchCancel }
+  swipe: { type: Object, default: null },
+
+  // 手动返回：顶栏返回键不透传 route.back，改 emit('back') 交由页面处理
+  manualBack: { type: Boolean, default: false }
 });
 
-const emit = defineEmits(['scrolltolower']);
+const emit = defineEmits(['scrolltolower', 'back']);
+
+function onNavbarBack(event) {
+  emit('back', event);
+}
+
+// 左右滑动切页签：手势对象由页面传入（useSwipeTabs 的返回值），未传时全部 no-op。
+// 绑在根节点上，导航栏以下整页（含内容不足时的空白区）都能触发。
+function onSwipe(name, event) {
+  const handler = props.swipe && props.swipe[name];
+  if (typeof handler === 'function') handler(event);
+}
 
 // 键盘让位由页壳自己接管：页面只声明 keyboard-avoid，不再手搓 rootStyle / 监听。
 // props 是静态用法（页面不会运行时开关），条件调用 composable 是安全的。

@@ -8,7 +8,9 @@
   props：
     title     主标题
     desc      描述（可选）
-    badge     右侧徽章文字（可选）
+    badge     右侧文字徽章（可选）
+    count     右侧红圈数字（Number|String，默认 0）；count>0 时优先于 badge 渲染
+              —— count=0 回落 badge（我的页入口行：有未读显示红圈，无未读保留「管理员」）
     arrow     是否显示箭头（默认 true）
     divider   是否显示行底发丝线（默认 true，列表最后一行传 false）
 
@@ -30,7 +32,7 @@
     class="app-list-row"
     :class="{ 'app-list-row--divider': divider }"
     :hover-class="'app-list-row--hover'"
-    @click="onTap"
+    @click.stop="onTap"
   >
     <slot name="prefix" />
 
@@ -41,18 +43,31 @@
 
     <slot name="suffix" />
 
-    <view v-if="badge" class="app-list-row__badge">{{ badge }}</view>
+    <!-- 渲染优先级：count>0 → 红圈数字；否则 badge → 文字徽章；两者都无 → 不渲染 -->
+    <view v-if="hasCount" class="app-list-row__count">
+      <app-count-badge :count="count" size="md" />
+    </view>
+    <view v-else-if="badge" class="app-list-row__badge">{{ badge }}</view>
     <app-chevron v-if="arrow" class="app-list-row__arrow" />
   </view>
 </template>
 
 <script setup>
+import { computed } from 'vue';
+
 const props = defineProps({
   title: { type: String, default: '' },
   desc: { type: String, default: '' },
   badge: { type: String, default: '' },
+  // 红圈数字：>0 渲染 app-count-badge，=0 回落 badge；只做展示，不读 store / 不发请求
+  count: { type: [Number, String], default: 0 },
   arrow: { type: Boolean, default: true },
   divider: { type: Boolean, default: true }
+});
+
+const hasCount = computed(() => {
+  const num = Number(props.count);
+  return Number.isFinite(num) && num > 0;
 });
 
 const emit = defineEmits(['tap']);
@@ -104,6 +119,11 @@ function onTap(event) {
   font-size: $fs-caption;
   color: var(--app-list-row-desc-color);
   line-height: 1.3;
+}
+
+.app-list-row__count {
+  flex-shrink: 0;
+  margin-left: $sp-2;
 }
 
 .app-list-row__badge {

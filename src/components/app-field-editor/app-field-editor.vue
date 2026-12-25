@@ -25,11 +25,18 @@
     confirmText     保存/确认按钮文案（不传时：有 save →「保存」，无 save →「确认」；传了覆盖）
     cancelText      取消按钮文案（默认「取消」）
     confirmLoading  外部托管的保存中状态（与内部 saving 合并，禁用按钮并转圈）
+    confirmDisabled 是否禁用确认/保存按钮（如隐藏时表单校验未通过；只禁用不转圈）
     save            可选保存函数 `() => Promise`；传了就是「保存」模式（内部 loading、成功后关闭并 emit confirm）；
                     不传就是「确认」模式（只 emit confirm，由页面校验/写回/关闭）
     autoFocus       是否在入场后聚焦（只对文本类有意义，页面自行决定传给哪个控件）
     value           可选草案值，经默认插槽透出（页面也可完全自管草稿）
     topInset        顶部状态栏高度（px）；宿主页传 platform.getLayout().statusBarHeight
+    fill            长列表模式（默认 false）：控件区撑满剩余高度、取消/确认贴底；
+                    短表单仍按 G-58「按钮紧跟控件下方」。fill 模式下 footer 槽不参与布局
+    scrollable      可滚控制区模式（默认 false）：控件区使用内部 scroll-view 滚动；内容不足一屏时
+                    备注/按钮紧跟内容下方（不贴屏幕底留空白），内容超高/键盘压缩时按剩余高度收缩滚动；
+                    用于字段多到一屏放不下的表单编辑器（避免小屏/键盘遮挡）。
+                    与 fill 同时传时 fill 优先；scrollable 模式下 footer 槽并入控制区滚动内容
 
   slots：
     default         顶部控件；作用域 { value, focusReady, shouldFocus }
@@ -64,6 +71,7 @@
   <view
     v-if="show"
     class="app-field-editor"
+    :class="{ 'app-field-editor--fill': fill, 'app-field-editor--scrollable': scrollable && !fill }"
     :style="{ paddingTop: `${topInset || 0}px` }"
   >
     <view class="app-field-editor__header" @touchmove.stop.prevent>
@@ -71,8 +79,20 @@
       <text class="app-field-editor__title">{{ title }}</text>
     </view>
 
-    <view class="app-field-editor__control">
-      <slot :value="value" :focus-ready="focusReady" :should-focus="autoFocus && focusReady" />
+    <!-- 可滚控制区：长表单控件区吃满剩余高度、内部滚动；备注/按钮固定底部 -->
+    <scroll-view v-if="scrollable && !fill" class="app-field-editor__scroll" scroll-y>
+      <view class="app-field-editor__control">
+        <slot :value="value" :focus-ready="focusReady" :should-focus="autoFocus && focusReady" />
+        <slot name="footer" />
+      </view>
+    </scroll-view>
+
+    <view v-else class="app-field-editor__control" :class="{ 'app-field-editor__control--fill': fill }">
+      <!-- fill 时由本层提供与控件原内边距一致的定位壳：小程序 slot 包装层是静态的，
+           app-field-options 的绝对定位会跳过它直接铺满这里 -->
+      <view class="app-field-editor__fill-slot" :class="{ 'app-field-editor__fill-slot--on': fill }">
+        <slot :value="value" :focus-ready="focusReady" :should-focus="autoFocus && focusReady" />
+      </view>
     </view>
 
     <!-- 备注 / 规则在按钮上方 -->
@@ -102,7 +122,7 @@
           size="md"
           block
           :loading="confirmLoading || saving"
-          :disabled="confirmLoading || saving"
+          :disabled="confirmLoading || saving || confirmDisabled"
           @tap="onConfirm"
         >
           {{ confirmLabel }}
@@ -110,7 +130,9 @@
       </view>
     </view>
 
-    <scroll-view class="app-field-editor__body" scroll-y>
+    <!-- fill 模式：控件区已撑满剩余高度、按钮贴底，footer 槽不再参与布局；
+         scrollable 模式 footer 已并入控制区滚动内容 -->
+    <scroll-view v-if="!fill && !scrollable" class="app-field-editor__body" scroll-y>
       <slot name="footer" />
     </scroll-view>
   </view>
@@ -127,12 +149,18 @@ const props = defineProps({
   confirmText: { type: String, default: '' },
   cancelText: { type: String, default: '取消' },
   confirmLoading: { type: Boolean, default: false },
+  // 页面侧业务校验未通过时禁用确认按钮（如末级选级与当前等级相同）；不触发 loading
+  confirmDisabled: { type: Boolean, default: false },
   // 可选的保存函数：传了就是「保存」（内部 loading、成功后关闭并 emit confirm）；
   // 不传就是「确认」（只 emit confirm，由页面决定校验/写回/关闭）
   save: { type: Function, default: null },
   autoFocus: { type: Boolean, default: false },
   value: { type: null, default: '' },
-  topInset: { type: Number, default: 0 }
+  topInset: { type: Number, default: 0 },
+  // 长列表选择器：控件区吃满剩余高度，操作按钮贴底（短表单保持「紧跟控件下方」）
+  fill: { type: Boolean, default: false },
+  // 可滚控制区：字段多的表单用内部 scroll-view 滚动，备注/按钮固定底部（与 fill 同传时 fill 优先）
+  scrollable: { type: Boolean, default: false }
 });
 
 const emit = defineEmits(['update:show', 'cancel', 'confirm', 'save-error']);
@@ -214,7 +242,7 @@ function onCancel() {
 }
 
 async function onConfirm() {
-  if (props.confirmLoading || saving.value) return;
+  if (props.confirmLoading || saving.value || props.confirmDisabled) return;
 
   // 没有 save：纯「确认」模式，由页面校验 / 写回 / 关闭
   if (!props.save) {
@@ -326,6 +354,43 @@ defineExpose({ handleBack });
   flex-shrink: 0;
   padding: $sp-4 $page-padding;
   background-color: $bg-card;
+}
+
+/* 可滚控制区：内容不足一屏时按内容高度收紧（取消/保存紧跟内容下方，不贴屏幕底部留大空白）；
+   内容超高或键盘压缩视口时再按剩余高度收缩并在内部滚动 */
+.app-field-editor__scroll {
+  flex: 0 1 auto;
+  min-height: 0;
+  width: 100%;
+  background-color: $bg-card;
+}
+
+/* 长列表：控件区吃满剩余高度，按钮自然落到页面底部。
+   控件内容用绝对定位铺满（见 app-field-options --fill）：小程序 slot 会在控件与
+   宿主之间插一层无 class 的 view，flex 链路过不去，列表会被撑高后裁掉、无法滚动。 */
+.app-field-editor__control--fill {
+  /* 只提供定位上下文；插槽里的长列表壳用绝对定位铺满 */
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* 长列表填充槽：按控件原 padding 收缩到内容区，再让 app-field-options 绝对铺满 */
+.app-field-editor__fill-slot--on {
+  position: absolute;
+  top: $sp-4;
+  right: $page-padding;
+  bottom: $sp-4;
+  left: $page-padding;
+  min-height: 0;
+}
+
+/* 贴底操作区补安全区，避免被 iPhone home 指示条压住（先写无 env 回退，兼容小程序） */
+.app-field-editor--fill .app-field-editor__actions,
+.app-field-editor--scrollable .app-field-editor__actions {
+  padding-bottom: $sp-3;
+  padding-bottom: calc(#{$sp-3} + #{$safe-bottom});
 }
 
 /* 备注 / 规则：在操作按钮上方 */

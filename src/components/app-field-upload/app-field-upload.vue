@@ -10,10 +10,13 @@
   · 不直接 uni.uploadFile（上传函数由页面传入，页面内部走 api 层 curl.upload）。
 
   props：
-    modelValue  [{ uid?, url?, name?, size?, type?, status?, progress?, tempFilePath?, error? }]
+    modelValue  [{ uid?, url?, thumb?, name?, size?, type?, status?, progress?, tempFilePath?, error? }]
+                type='video' 时优先用 thumb（chooseMedia 的首帧）铺预览，没有则深色播放块
     maxCount    最多文件数（默认 9）
-    accept      image | file | both（默认 image；图片走 chooseMedia/chooseImage；
-                both 先弹动作面板，文件选项走微信聊天文件选择）
+    accept      image | file | both | media | album-file（默认 image；图片走 chooseMedia/chooseImage；
+                both 先弹动作面板，文件选项走微信聊天文件选择；
+                media = 相机/相册直接选图片+视频，供案例现场媒体使用；
+                album-file = 动作面板二选一：从相册选择视频 / 从聊天选择文件，供培训课程章节用）
     maxSize     单文件大小上限（MB，默认 10；<=0 不限制）
     uploader    可选异步上传函数 (file, onProgress) => Promise<string | { url, name?, size?, type? }>；
                 不传时只收集本地文件，进度/重试 UI 不会出现（由页面提交时上传）
@@ -49,6 +52,14 @@
           :src="file.url || file.tempFilePath"
           mode="aspectFill"
         />
+        <!-- 视频：有首帧缩略图就铺图 + 播放蒙层；老草稿没有 thumb 时用深色播放块，不再显示文件 icon -->
+        <view v-else-if="isVideoFile(file)" class="app-field-upload__video">
+          <image v-if="file.thumb" class="app-field-upload__thumb" :src="file.thumb" mode="aspectFill" />
+          <view class="app-field-upload__video-mask">
+            <app-icon name="play-circle-fill" :size="30" color="var(--app-field-upload-on-overlay)" />
+            <text class="app-field-upload__video-text">视频</text>
+          </view>
+        </view>
         <view v-else class="app-field-upload__file">
           <app-icon name="file-text" :size="28" color="var(--app-field-upload-file-icon)" />
           <text class="app-field-upload__file-name">{{ file.name || '文件' }}</text>
@@ -70,7 +81,8 @@
           @click.stop="onRetry(file)"
         >
           <app-icon name="reload" :size="20" color="var(--app-field-upload-on-overlay)" />
-          <text class="app-field-upload__overlay-text">重试</text>
+          <text class="app-field-upload__overlay-text">上传失败</text>
+          <text class="app-field-upload__overlay-sub">点击重试</text>
         </view>
 
         <view v-if="!disabled" class="app-field-upload__remove" @click.stop="onRemove(file)">
@@ -97,7 +109,7 @@ import { computed, ref, watch } from 'vue';
 const props = defineProps({
   modelValue: { type: Array, default: () => [] },
   maxCount: { type: Number, default: 9 },
-  accept: { type: String, default: 'image' }, // image | file | both
+  accept: { type: String, default: 'image' }, // image | file | both | media | album-file
   maxSize: { type: Number, default: 10 }, // MB
   uploader: { type: Function, default: null },
   disabled: { type: Boolean, default: false },
@@ -150,13 +162,37 @@ function isImageFile(file) {
   return /\.(png|jpe?g|gif|webp|bmp|heic)$/i.test(path);
 }
 
+function isVideoFile(file) {
+  if (!file) return false;
+  const type = String(file.type || '');
+  return type === 'video' || type.indexOf('video/') === 0;
+}
+
 /* ---------------- 选择 ---------------- */
 
 function chooseFiles() {
   if (!canAdd.value) return;
   const remaining = props.maxCount - files.value.length;
+  // media：相机/相册直接选图片 + 视频（案例现场媒体），不做「图片/文件」二次选择
+  if (props.accept === 'media') {
+    chooseMediaFiles(remaining);
+    return;
+  }
   if (props.accept === 'image') {
     chooseImages(remaining);
+    return;
+  }
+
+  // album-file：培训课程章节（视频从相册选 / 课件或视频从聊天选文件）
+  if (props.accept === 'album-file' && typeof uni.showActionSheet === 'function') {
+    uni.showActionSheet({
+      itemList: ['从相册选择', '从聊天选择文件'],
+      success: res => {
+        if (res.tapIndex === 0) chooseAlbumVideo(remaining);
+        else chooseGeneric(remaining);
+      },
+      fail: onChooseFail
+    });
     return;
   }
 
@@ -176,6 +212,86 @@ function chooseFiles() {
   }
 
   chooseGeneric(remaining);
+}
+
+// 从相册选择视频：chooseMedia（仅视频 / 仅相册）；不支持时回落 chooseVideo，再回落聊天文件
+function chooseAlbumVideo(count) {
+  if (typeof uni.chooseMedia === 'function') {
+    uni.chooseMedia({
+      count,
+      mediaType: ['video'],
+      sourceType: ['album'],
+      maxDuration: 60,
+      success: res => {
+        addSelected(
+          (res.tempFiles || []).map(file => {
+            const path = file.tempFilePath || file.path || '';
+            const baseName = file.name || (path ? String(path).split('/').pop().split('?')[0] : '') || 'video';
+            const name = /\.[a-z0-9]+$/i.test(baseName) ? baseName : `${baseName}.mp4`;
+            return {
+              tempFilePath: path,
+              thumb: file.thumbTempFilePath || '',
+              size: file.size,
+              type: 'video',
+              name
+            };
+          })
+        );
+      },
+      fail: onChooseFail
+    });
+    return;
+  }
+  if (typeof uni.chooseVideo === 'function') {
+    uni.chooseVideo({
+      sourceType: ['album'],
+      compressed: false,
+      success: res => {
+        const path = res.tempFilePath || '';
+        const baseName = path ? String(path).split('/').pop().split('?')[0] : 'video';
+        const name = /\.[a-z0-9]+$/i.test(baseName) ? baseName : `${baseName}.mp4`;
+        addSelected([
+          {
+            tempFilePath: path,
+            thumb: res.thumbTempFilePath || '',
+            size: res.size,
+            type: 'video',
+            name
+          }
+        ]);
+      },
+      fail: onChooseFail
+    });
+    return;
+  }
+  chooseGeneric(count);
+}
+
+/* media 档：chooseMedia 同时选图片与视频（相机/相册）；不支持时回落图片选择 */
+function chooseMediaFiles(count) {
+  if (typeof uni.chooseMedia !== 'function') {
+    chooseImages(count);
+    return;
+  }
+  uni.chooseMedia({
+    count,
+    mediaType: ['image', 'video'],
+    sourceType: ['album', 'camera'],
+    maxDuration: 60,
+    success: res => {
+      addSelected(
+        (res.tempFiles || []).map(file => ({
+          tempFilePath: file.tempFilePath || file.path,
+          // 视频保留微信给的本地首帧缩略图，网格里展示视频预览而不是文件 icon
+          thumb: file.thumbTempFilePath || '',
+          size: file.size,
+          type: file.fileType === 'video' ? 'video' : 'image',
+          name: file.name || ''
+        }))
+      );
+    },
+    fail: onChooseFail
+  });
 }
 
 function chooseImages(count) {
@@ -283,7 +399,8 @@ function addSelected(selected) {
       type: file.type || '',
       status: props.uploader ? 'uploading' : 'local',
       progress: 0,
-      tempFilePath: file.tempFilePath
+      tempFilePath: file.tempFilePath,
+      thumb: file.thumb || ''
     });
   });
 
@@ -325,7 +442,10 @@ function startUpload(file) {
     .then(() => props.uploader(file, onProgress))
     .then(result => {
       const res = typeof result === 'string' ? { url: result } : result || {};
+      // 保留 uploader 返回的额外业务字段（如 object_key / media_type）：
+      // 草稿提交需要 object key，不能只留展示 URL。
       patchItem(uid, {
+        ...res,
         status: 'done',
         progress: 100,
         url: res.url || file.url || '',
@@ -426,6 +546,33 @@ function onRetry(file) {
   height: 100%;
 }
 
+/* 视频卡：有 thumb 时铺首帧，缺 thumb 时用深色底 + 播放图标，不再退化成文件 icon */
+.app-field-upload__video {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background-color: rgba($text-title, 0.82);
+}
+
+.app-field-upload__video-mask {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.app-field-upload__video-text {
+  margin-top: 4rpx;
+  font-size: $fs-micro;
+  line-height: 1;
+  color: $text-inverse;
+}
+
 .app-field-upload__file {
   width: 100%;
   height: 100%;
@@ -486,6 +633,14 @@ function onRetry(file) {
   margin-top: $sp-1;
   font-size: $fs-micro;
   color: var(--app-field-upload-overlay-text);
+  line-height: 1;
+}
+
+.app-field-upload__overlay-sub {
+  margin-top: 4rpx;
+  font-size: 18rpx;
+  color: var(--app-field-upload-overlay-text);
+  opacity: 0.85;
   line-height: 1;
 }
 

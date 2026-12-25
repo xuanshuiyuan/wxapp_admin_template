@@ -92,3 +92,12 @@ export function safeDecodeURIComponent(value) {
 		return String(value);
 	}
 }
+/**
+ * 头像首字：取名称第一个字符（按码点，emoji/生僻字不截半）转大写；空值回退 fallback。
+ * app-avatar 图片缺失/加载失败时的回退字面（2026-12-25 随 app-avatar 自 C 仓回灌）。
+ */
+export function avatarText(name, fallback = '') {
+	const value = String(name || '').trim();
+	if (!value) return fallback;
+	return [...value][0].toUpperCase();
+}

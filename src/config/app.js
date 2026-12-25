@@ -30,6 +30,10 @@ export const APP_NAME = '管理端模板';
 // ⚠️ 复制模板开新项目时改这一处；init.sh 的显示名替换不覆盖单字 Logo。
 export const BRAND_LOGO_TEXT = '管';
 
+// 品牌 Logo 图：OSS 相对路径（域名走 VITE_OSS_HOST，拼接口径见 utils/oss.js）。
+// 配置后 app-navbar 品牌档优先显示图片；留空或加载失败回退 BRAND_LOGO_TEXT 方块字标。
+export const BRAND_LOGO_IMAGE = '';
+
 // 微信转发卡片标题（首页 onShareAppMessage 用）
 export const SHARE_TITLE = `${APP_NAME} · 工作台`;
 
